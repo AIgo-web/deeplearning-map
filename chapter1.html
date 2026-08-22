@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第1章 先画一张深度学习地图 —— 学科地图 × 深度学习</title>
+<meta name="description" content="用结构化思维（MECE、问题树）拆解深度学习：知识树、三层架构、训练脚本拆解。图文并茂，SVG 图解为主。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="topbar">
+  <a class="brand" href="index.html">
+    <span class="logo-dot">深</span>
+    学科地图 × 深度学习
+  </a>
+  <div class="chip-nav">
+    <a class="chip" href="index.html">🏠 首页</a>
+    <a class="chip" href="chapter1.html">① 地图</a>
+    <a class="chip" href="chapter2.html">② 神经元</a>
+    <a class="chip" href="chapter3.html">③ 训练回路</a>
+    <a class="chip" href="chapter4.html">④ 模型体检</a>
+    <a class="chip" href="chapter5.html">⑤ 超参数决策</a>
+    <a class="chip" href="chapter6.html">⑥ 复杂涌现</a>
+    <a class="chip" href="chapter7.html">⑦ 工程落地</a>
+    <a class="chip" href="chapter8.html">⑧ 工具箱</a>
+  </div>
+</nav>
+<div class="read-progress"></div>
+
+<main class="container">
+
+  <header class="ch-hero">
+    <div class="crumb"><a href="index.html">首页</a> / 第 1 章</div>
+    <h1>🧭 先画一张深度学习地图</h1>
+    <div class="meta">
+      <span class="pill">学科透镜：结构化思维（MECE / 问题树）</span>
+      <span class="pill">难度：★☆☆☆☆</span>
+      <span class="pill">本章 4 图 + 1 视频</span>
+    </div>
+    <p class="lead">新手学深度学习最大的坑，是"到处捡碎片"：今天学个激活函数，明天看篇注意力机制，最后什么也没串起来。这一章我们先把地图画出来——用结构化思维里最锋利的武器 <b>MECE</b>（Mutually Exclusive, Collectively Exhaustive，不重不漏）把整个领域切成几块。地图在手，后面七章都是"按图索骥"。</p>
+  </header>
+
+  <div class="mind">
+    <div class="icon">✂️</div>
+    <div>
+      <h4>本学科心法：先 MECE 切树，再逐叶深挖</h4>
+      <p>《金字塔原理》的起点：把大问题切成互不重叠、合起来完整的子问题，画成问题树。树上的每一片叶子，都是一个可以单独攻克的"最小学习单元"。</p>
+    </div>
+  </div>
+
+  <!-- ============ 1.1 问题树 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">1.1</span>深度学习的问题树：六根树枝</h2>
+    <p class="sec-desc">把"我想学懂深度学习"从根上切成 6 块。这 6 块彼此独立（不重），合起来就是全部（不漏）。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="深度学习知识树">
+        <defs>
+          <marker id="t1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#7f93b8"/>
+          </marker>
+        </defs>
+
+        <!-- 根 -->
+        <rect x="380" y="18" width="240" height="52" rx="26" fill="url(#gr1)"/>
+        <text x="500" y="47" text-anchor="middle" font-size="17" font-weight="800" fill="#06121a">我想学懂深度学习</text>
+
+        <!-- 主干 -->
+        <line x1="500" y1="70" x2="500" y2="108" stroke="#7f93b8" stroke-width="2.4"/>
+        <line x1="92" y1="108" x2="908" y2="108" stroke="#7f93b8" stroke-width="2.4"/>
+        <!-- 6 分支 -->
+        <g stroke="#7f93b8" stroke-width="2" marker-end="url(#t1)">
+          <line x1="92" y1="108" x2="92" y2="138"/>
+          <line x1="258" y1="108" x2="258" y2="138"/>
+          <line x1="425" y1="108" x2="425" y2="138"/>
+          <line x1="592" y1="108" x2="592" y2="138"/>
+          <line x1="758" y1="108" x2="758" y2="138"/>
+          <line x1="908" y1="108" x2="908" y2="138"/>
+        </g>
+
+        <!-- 6 分支节点 -->
+        <g font-family="inherit">
+          <rect x="24" y="140" width="136" height="52" rx="12" fill="rgba(139,92,246,0.14)" stroke="#8b5cf6" stroke-width="1.6"/>
+          <text x="92" y="163" text-anchor="middle" font-size="15" font-weight="800" fill="#c4b5fd">① 数据</text>
+          <text x="92" y="182" text-anchor="middle" font-size="11" fill="#9aa7bd">喂什么</text>
+
+          <rect x="190" y="140" width="136" height="52" rx="12" fill="rgba(56,163,255,0.14)" stroke="#38a3ff" stroke-width="1.6"/>
+          <text x="258" y="163" text-anchor="middle" font-size="15" font-weight="800" fill="#93c5fd">② 模型</text>
+          <text x="258" y="182" text-anchor="middle" font-size="11" fill="#9aa7bd">怎么算</text>
+
+          <rect x="357" y="140" width="136" height="52" rx="12" fill="rgba(0,212,170,0.14)" stroke="#00d4aa" stroke-width="1.6"/>
+          <text x="425" y="163" text-anchor="middle" font-size="15" font-weight="800" fill="#5eead4">③ 损失</text>
+          <text x="425" y="182" text-anchor="middle" font-size="11" fill="#9aa7bd">怎么算错</text>
+
+          <rect x="524" y="140" width="136" height="52" rx="12" fill="rgba(245,166,35,0.14)" stroke="#f5a623" stroke-width="1.6"/>
+          <text x="592" y="163" text-anchor="middle" font-size="15" font-weight="800" fill="#fcd34d">④ 优化</text>
+          <text x="592" y="182" text-anchor="middle" font-size="11" fill="#9aa7bd">怎么改</text>
+
+          <rect x="690" y="140" width="136" height="52" rx="12" fill="rgba(236,72,153,0.14)" stroke="#ec4899" stroke-width="1.6"/>
+          <text x="758" y="163" text-anchor="middle" font-size="15" font-weight="800" fill="#f9a8d4">⑤ 评估</text>
+          <text x="758" y="182" text-anchor="middle" font-size="11" fill="#9aa7bd">怎么算好</text>
+
+          <rect x="840" y="140" width="136" height="52" rx="12" fill="rgba(74,222,128,0.14)" stroke="#4ade80" stroke-width="1.6"/>
+          <text x="908" y="163" text-anchor="middle" font-size="15" font-weight="800" fill="#86efac">⑥ 工程</text>
+          <text x="908" y="182" text-anchor="middle" font-size="11" fill="#9aa7bd">怎么跑起来</text>
+        </g>
+
+        <!-- 树叶连线 -->
+        <g stroke="#7f93b8" stroke-width="1.6" marker-end="url(#t1)">
+          <line x1="92" y1="192" x2="92" y2="232"/>
+          <line x1="258" y1="192" x2="258" y2="232"/>
+          <line x1="425" y1="192" x2="425" y2="232"/>
+          <line x1="592" y1="192" x2="592" y2="232"/>
+          <line x1="758" y1="192" x2="758" y2="232"/>
+          <line x1="908" y1="192" x2="908" y2="232"/>
+        </g>
+
+        <!-- 树叶：3列布局，每枝 3 片 -->
+        <g font-size="12" fill="#9aa7bd" text-anchor="middle">
+          <!-- ① 数据 -->
+          <g>
+            <rect x="4" y="238" width="120" height="58" rx="10" fill="#121a2e" stroke="#2e4068" stroke-width="1.2"/>
+            <text x="64" y="260" font-weight="700" fill="#c4b5fd">收集与清洗</text>
+            <text x="64" y="278">去重、去噪、脱敏</text>
+            <rect x="8" y="304" width="120" height="58" rx="10" fill="#121a2e" stroke="#2e4068" stroke-width="1.2"/>
+            <text x="68" y="326" font-weight="700" fill="#c4b5fd">标注</text>
+            <text x="68" y="344">打标签、质检</text>
+            <rect x="4" y="370" width="120" height="58" rx="10" fill="#121a2e" stroke="#2e4068" stroke-width="1.2"/>
+            <text x="64" y="392" font-weight="700" fill="#c4b5fd">划分</text>
+            <text x="64" y="410">训练 / 验证 / 测试</text>
+          </g>
+          <!-- ② 模型 -->
+          <g>
+            <rect x="170" y="238" width="120" height="58" rx="10" fill="#121a2e" stroke="#2e4068" stroke-width="1.2"/>
+            <text x="230" y="260" font-weight="700" fill="#93c5fd">网络结构</text>
+            <text x="230" y="278">CNN / RNN / Transformer</text>
+            <rect x="174" y="304" width="120" height="58" rx="10" fill="#121a2e" stroke="#2e4068" stroke-width="1.2"/>
+            <text x="234" y="326" font-weight="700" fill="#93c5fd">参数量</text>
+            <text x="234" y="344">宽度 × 深度</text>
+            <rect x="170" y="370" width="120" height="58" rx="10" fill="#121a2e" stroke="#2e4068" stroke-width="1.2"/>
+            <text x="230" y="392" font-weight="700" fill="#93c5fd">激活 / 归一化</text>
+            <text x="230" y="410">ReLU、LayerNorm</text>
+          </g>
+          <!-- ③ 损失 -->
+          <g>
+            <rect x="337" y="238" width="120" height="58" rx="10" fill="#121a2e" stroke="#2e4068" stroke-width="1.2"/>
+            <text x="397" y="260" font-weight="700" fill="#5eead4">分类损失</text>
+            <text x="397" y="278">交叉熵</text>
+            <rect x="341" y="304" width="120" height="58" rx="10" fill="#121a2e" stroke="#2e4068" stroke-width="1.2"/>
+            <text x="401" y="326" font-weight="700" fill="#5eead4">回归损失</text>
+            <text x="401" y="344">MSE、MAE</text>
+            <rect x="337" y="370" width="120" height="58" rx="10" fill="#121a2e" stroke="#2e4068" stroke-width="1.2"/>
+            <text x="397" y="392" font-weight="700" fill="#5eead4">正则项</text>
+            <text x="397" y="410">L1/L2、约束先验</text>
+          </g>
+          <!-- ④ 优化 -->
+          <g>
+            <rect x="504" y="238" width="120" height="58" rx="10" fill="#121a2e" stroke="#2e4068" stroke-width="1.2"/>
+            <text x="564" y="260" font-weight="700" fill="#fcd34d">梯度下降</text>
+            <text x="564" y="278">SGD / Adam</text>
+            <rect x="508" y="304" width="120" height="58" rx="10" fill="#121a2e" stroke="#2e4068" stroke-width="1.2"/>
+            <text x="568" y="326" font-weight="700" fill="#fcd34d">学习率</text>
+            <text x="568" y="344">大小、调度、warmup</text>
+            <rect x="504" y="370" width="120" height="58" rx="10" fill="#121a2e" stroke="#2e4068" stroke-width="1.2"/>
+            <text x="564" y="392" font-weight="700" fill="#fcd34d">批大小 / Epoch</text>
+            <text x="564" y="410">样本量与轮数</text>
+          </g>
+          <!-- ⑤ 评估 -->
+          <g>
+            <rect x="670" y="238" width="120" height="58" rx="10" fill="#121a2e" stroke="#2e4068" stroke-width="1.2"/>
+            <text x="730" y="260" font-weight="700" fill="#f9a8d4">指标</text>
+            <text x="730" y="278">准确率、F1、AUC</text>
+            <rect x="674" y="304" width="120" height="58" rx="10" fill="#121a2e" stroke="#2e4068" stroke-width="1.2"/>
+            <text x="734" y="326" font-weight="700" fill="#f9a8d4">混淆矩阵</text>
+            <text x="734" y="344">错在哪种类别</text>
+            <rect x="670" y="370" width="120" height="58" rx="10" fill="#121a2e" stroke="#2e4068" stroke-width="1.2"/>
+            <text x="730" y="392" font-weight="700" fill="#f9a8d4">泛化测试</text>
+            <text x="730" y="410">没见过的新数据</text>
+          </g>
+          <!-- ⑥ 工程 -->
+          <g>
+            <rect x="838" y="238" width="120" height="58" rx="10" fill="#121a2e" stroke="#2e4068" stroke-width="1.2"/>
+            <text x="898" y="260" font-weight="700" fill="#86efac">框架</text>
+            <text x="898" y="278">PyTorch / TensorFlow</text>
+            <rect x="842" y="304" width="120" height="58" rx="10" fill="#121a2e" stroke="#2e4068" stroke-width="1.2"/>
+            <text x="902" y="326" font-weight="700" fill="#86efac">算力</text>
+            <text x="902" y="344">GPU / 显存 / 分布式</text>
+            <rect x="838" y="370" width="120" height="58" rx="10" fill="#121a2e" stroke="#2e4068" stroke-width="1.2"/>
+            <text x="898" y="392" font-weight="700" fill="#86efac">实验管理</text>
+            <text x="898" y="410">版本、日志、复现</text>
+          </g>
+        </g>
+
+        <!-- 底部口诀 -->
+        <text x="500" y="500" text-anchor="middle" font-size="13.5" fill="#6d7d99">记忆口诀：<tspan fill="#00d4aa" font-weight="700">数模损优评工</tspan> —— 喂数据 → 搭模型 → 算损失 → 做优化 → 看评估 → 上工程</text>
+        <text x="500" y="524" text-anchor="middle" font-size="12" fill="#5b6b84">后面每一章，都在为这棵树的某根树枝补充细节</text>
+      </svg>
+      <div class="cap"><b>图 1-1 · 深度学习知识树。</b>把"学懂深度学习"切成 6 个子问题，每个子问题再切 3 片叶子。注意 MECE 的威力：6 块之间没有重叠（学数据不用学损失），合起来又不缺任何一块（模型 + 数据 + 损失 + 优化 + 评估 + 工程 = 全部）。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>为什么先切树？</strong>人的工作记忆只有 4±1 个槽位。直接面对"深度学习"是 100 个概念糊成一团；切成 6×3 的树，一次只看一片叶子。</li>
+      <li><strong>树的检验标准：</strong>MECE 两个问题——"这块和那块有重叠吗？"（不重）"还有别的重要块吗？"（不漏）。比如有人会把"正则化"单列，其实它属于"损失"的扩展，这就是不重。</li>
+      <li><strong>树的用武之地：</strong>遇到任何新概念（注意力、扩散模型、LoRA……），先问一句"它挂在哪根树枝上？"——立刻就知道它的定位。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 1.2 三层架构 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">1.2</span>第二种切法：架构层 / 训练层 / 推理层</h2>
+    <p class="sec-desc">同一门学科，可以换坐标系再切一次。这次按"生命周期"竖切三层：模型先被搭出来（架构），再被学出来（训练），最后被用起来（推理）。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="深度学习三层架构图">
+        <defs>
+          <marker id="u1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#7f93b8"/>
+          </marker>
+        </defs>
+
+        <text x="500" y="30" text-anchor="middle" font-size="19" font-weight="800" fill="#e8eef9">同一个模型的三种"姿态"</text>
+
+        <!-- 层1 架构 -->
+        <g>
+          <rect x="60" y="60" width="880" height="104" rx="16" fill="rgba(139,92,246,0.10)" stroke="#8b5cf6" stroke-width="1.8"/>
+          <rect x="60" y="60" width="150" height="104" rx="16" fill="rgba(139,92,246,0.25)"/>
+          <text x="135" y="104" text-anchor="middle" font-size="17" font-weight="800" fill="#c4b5fd">架构层</text>
+          <text x="135" y="128" text-anchor="middle" font-size="12" fill="#9aa7bd">静态 · 长什么样</text>
+          <text x="250" y="96" font-size="14.5" fill="#a9b6cd">模型是一张"计算蓝图"：层数、宽度、连接方式、激活函数——</text>
+          <text x="250" y="120" font-size="14.5" fill="#a9b6cd">此时参数还是随机数，模型什么都不会。</text>
+          <text x="250" y="148" font-size="13" fill="#6d7d99">例子：一个 4 层 MLP · 一个 12 层 Transformer · 一个 ResNet-50</text>
+        </g>
+
+        <!-- 层2 训练 -->
+        <g>
+          <rect x="60" y="184" width="880" height="104" rx="16" fill="rgba(56,163,255,0.10)" stroke="#38a3ff" stroke-width="1.8"/>
+          <rect x="60" y="184" width="150" height="104" rx="16" fill="rgba(56,163,255,0.25)"/>
+          <text x="135" y="228" text-anchor="middle" font-size="17" font-weight="800" fill="#93c5fd">训练层</text>
+          <text x="135" y="252" text-anchor="middle" font-size="12" fill="#9aa7bd">动态 · 怎么学出来</text>
+          <text x="250" y="220" font-size="14.5" fill="#a9b6cd">用大量数据反复修正参数：前向算错 → 反向求梯度 → 更新权重。</text>
+          <text x="250" y="244" font-size="14.5" fill="#a9b6cd">这一层是"学习"真正发生的地方，也是最耗时、最烧钱的地方。</text>
+          <text x="250" y="272" font-size="13" fill="#6d7d99">产出：一组学好的参数（权重文件），通常有几百 MB 到几百 GB</text>
+        </g>
+
+        <!-- 层3 推理 -->
+        <g>
+          <rect x="60" y="308" width="880" height="104" rx="16" fill="rgba(0,212,170,0.10)" stroke="#00d4aa" stroke-width="1.8"/>
+          <rect x="60" y="308" width="150" height="104" rx="16" fill="rgba(0,212,170,0.25)"/>
+          <text x="135" y="352" text-anchor="middle" font-size="17" font-weight="800" fill="#5eead4">推理层</text>
+          <text x="135" y="376" text-anchor="middle" font-size="12" fill="#9aa7bd">服务 · 怎么用起来</text>
+          <text x="250" y="344" font-size="14.5" fill="#a9b6cd">把学好的参数固定下来，对新输入做一次前向计算，返回结果。</text>
+          <text x="250" y="368" font-size="14.5" fill="#a9b6cd">要求从"准"变成"快 + 稳 + 便宜"：延迟、吞吐、显存都要精打细算。</text>
+          <text x="250" y="396" font-size="13" fill="#6d7d99">例子：GPT 聊天、人脸识别 API、手机上的离线小模型</text>
+        </g>
+
+        <!-- 依赖箭头 -->
+        <g stroke="#7f93b8" stroke-width="2" marker-end="url(#u1)">
+          <line x1="500" y1="168" x2="500" y2="181"/>
+          <line x1="500" y1="292" x2="500" y2="305"/>
+        </g>
+        <text x="535" y="179" font-size="12.5" fill="#6d7d99">先有架构，才能训练</text>
+        <text x="535" y="303" font-size="12.5" fill="#6d7d99">训练好了，才能推理</text>
+      </svg>
+      <div class="cap"><b>图 1-2 · 三层架构。</b>底层支撑上层：没有架构就没有训练，没有训练就没有推理。读论文时先问"这篇属于哪一层"——是改结构（架构层）、改训练方法（训练层），还是加速部署（推理层）？三秒定位。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>一次切法不够，就换坐标系：</strong>知识树按"组件"切（六类对象），三层按"生命周期"切（三个阶段）。两棵树的交叉，就是每个概念的精确坐标，例如"学习率" = 训练层 × 优化分支。</li>
+      <li><strong>面试与求职视角：</strong>算法工程师主要泡在架构层 + 训练层，推理工程化则是"推理层"的专门职业——地图直接告诉你怎么选方向。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 1.3 训练脚本拆解 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">1.3</span>最小训练脚本：六行代码 = 六根树枝</h2>
+    <p class="sec-desc">知识树不是抽象画——任何一份真实的训练脚本，都是这六根树枝的直译。看懂这张对照图，你就同时看懂了代码和知识树。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="训练脚本与知识树模块对照图">
+        <defs>
+          <marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#38a3ff"/>
+          </marker>
+        </defs>
+        <text x="500" y="26" text-anchor="middle" font-size="19" font-weight="800" fill="#e8eef9">一行代码 = 一根树枝，一个模块 = 一片叶子</text>
+
+        <!-- 左：代码 -->
+        <g font-family="'Cascadia Code',Consolas,monospace" font-size="13">
+          <rect x="40" y="48" width="470" height="390" rx="16" fill="#0b1120" stroke="#223153" stroke-width="1.6"/>
+          <text x="64" y="78" fill="#38a3ff">1  dataset = load_data("cats.csv")</text>
+          <text x="64" y="124" fill="#8b5cf6">2  model = NeuralNet(hidden=64)</text>
+          <text x="64" y="170" fill="#00d4aa">3  loss_fn = CrossEntropyLoss()</text>
+          <text x="64" y="216" fill="#f5a623">4  optim = Adam(model.parameters(), lr=1e-3)</text>
+          <text x="64" y="262" fill="#ec4899">5  for epoch in range(30):</text>
+          <text x="64" y="290" fill="#ec4899">      train_one_epoch(model, dataset)</text>
+          <text x="64" y="336" fill="#4ade80">6  acc = evaluate(model, test_set)</text>
+          <text x="64" y="382" fill="#6d7d99"># 六行代码，六个模块，一个训练</text>
+          <text x="64" y="408" fill="#6d7d99"># 换掉其中任意一行 = 换一种做法</text>
+        </g>
+
+        <!-- 右：模块 -->
+        <g font-size="13.5">
+          <g>
+            <rect x="580" y="52" width="360" height="48" rx="12" fill="rgba(139,92,246,0.14)" stroke="#8b5cf6" stroke-width="1.4"/>
+            <text x="600" y="80" fill="#c4b5fd" font-weight="800">① 数据模块</text>
+            <text x="790" y="80" fill="#9aa7bd" text-anchor="end">读入 + 清洗 + 划分</text>
+          </g>
+          <g>
+            <rect x="580" y="112" width="360" height="48" rx="12" fill="rgba(56,163,255,0.14)" stroke="#38a3ff" stroke-width="1.4"/>
+            <text x="600" y="140" fill="#93c5fd" font-weight="800">② 模型模块</text>
+            <text x="790" y="140" fill="#9aa7bd" text-anchor="end">结构 + 参数量</text>
+          </g>
+          <g>
+            <rect x="580" y="172" width="360" height="48" rx="12" fill="rgba(0,212,170,0.14)" stroke="#00d4aa" stroke-width="1.4"/>
+            <text x="600" y="200" fill="#5eead4" font-weight="800">③ 损失模块</text>
+            <text x="790" y="200" fill="#9aa7bd" text-anchor="end">衡量错多少</text>
+          </g>
+          <g>
+            <rect x="580" y="232" width="360" height="48" rx="12" fill="rgba(245,166,35,0.14)" stroke="#f5a623" stroke-width="1.4"/>
+            <text x="600" y="260" fill="#fcd34d" font-weight="800">④ 优化模块</text>
+            <text x="790" y="260" fill="#9aa7bd" text-anchor="end">怎么更新参数</text>
+          </g>
+          <g>
+            <rect x="580" y="292" width="360" height="48" rx="12" fill="rgba(236,72,153,0.14)" stroke="#ec4899" stroke-width="1.4"/>
+            <text x="600" y="320" fill="#f9a8d4" font-weight="800">⑤ 训练循环（系统）</text>
+            <text x="790" y="320" fill="#9aa7bd" text-anchor="end">重复 30 轮</text>
+          </g>
+          <g>
+            <rect x="580" y="352" width="360" height="48" rx="12" fill="rgba(74,222,128,0.14)" stroke="#4ade80" stroke-width="1.4"/>
+            <text x="600" y="380" fill="#86efac" font-weight="800">⑥ 评估模块</text>
+            <text x="790" y="380" fill="#9aa7bd" text-anchor="end">测试集上算分</text>
+          </g>
+        </g>
+
+        <!-- 连线 -->
+        <g stroke="#38a3ff" stroke-width="1.8" marker-end="url(#c1)">
+          <line x1="514" y1="76" x2="576" y2="76"/>
+          <line x1="514" y1="122" x2="576" y2="136"/>
+          <line x1="514" y1="168" x2="576" y2="196"/>
+          <line x1="514" y1="214" x2="576" y2="256"/>
+          <line x1="514" y1="272" x2="576" y2="316"/>
+          <line x1="514" y1="334" x2="576" y2="376"/>
+        </g>
+      </svg>
+      <div class="cap"><b>图 1-3 · 代码与地图的对应。</b>右侧六个模块的颜色与知识树六根树枝一一对应。从此以后，看到任何深度学习代码，你都能条件反射地把每一行归类到地图上。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>六行代码 = 整个领域的最小骨架：</strong>几乎所有深度学习项目——图像分类、语音识别、大模型微调——都是这个骨架换皮。</li>
+      <li><strong>第 5 行是"系统"：</strong>它不在六根树枝里，因为它是"重复"本身——这正是下一章系统思维的主角：一个循环（回路）。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 1.4 MECE 边界 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">1.4</span>边界检查：什么算深度学习，什么不算</h2>
+    <p class="sec-desc">MECE 还要求"不漏"和"不重"——这逼我们把"邻居"也划清楚。这一节用一张包含图看深度学习与相邻领域的关系。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="深度学习边界图">
+        <text x="500" y="30" text-anchor="middle" font-size="19" font-weight="800" fill="#e8eef9">深度学习 ≠ 人工智能的全部</text>
+
+        <!-- 外层圆：AI -->
+        <ellipse cx="500" cy="225" rx="440" ry="170" fill="rgba(245,87,108,0.06)" stroke="#f5576c" stroke-width="1.6" stroke-dasharray="8 6"/>
+        <text x="500" y="52" text-anchor="middle" font-size="14" font-weight="800" fill="#fda4af">人工智能 AI（最外层）</text>
+
+        <!-- 中层：机器学习 -->
+        <ellipse cx="500" cy="235" rx="320" ry="120" fill="rgba(245,166,35,0.05)" stroke="#f5a623" stroke-width="1.5" stroke-dasharray="6 5"/>
+        <text x="210" y="120" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fcd34d" transform="rotate(-12 210 120)">机器学习 ML（中间层）</text>
+
+        <!-- 内层：深度学习 -->
+        <circle cx="500" cy="245" r="92" fill="rgba(0,212,170,0.14)" stroke="#00d4aa" stroke-width="2.4"/>
+        <text x="500" y="238" text-anchor="middle" font-size="16" font-weight="900" fill="#5eead4">深度学习</text>
+        <text x="500" y="262" text-anchor="middle" font-size="11.5" fill="#9aa7bd">多层神经网络</text>
+
+        <!-- 内部六块 -->
+        <g font-size="10.5" fill="#9aa7bd" text-anchor="middle">
+          <rect x="452" y="160" width="96" height="26" rx="8" fill="rgba(139,92,246,0.35)" stroke="#8b5cf6"/>
+          <text x="500" y="177" fill="#c4b5fd">数据</text>
+          <rect x="548" y="180" width="96" height="26" rx="8" fill="rgba(56,163,255,0.35)" stroke="#38a3ff"/>
+          <text x="596" y="197" fill="#93c5fd">模型</text>
+          <rect x="548" y="240" width="96" height="26" rx="8" fill="rgba(245,166,35,0.35)" stroke="#f5a623"/>
+          <text x="596" y="257" fill="#fcd34d">优化</text>
+          <rect x="452" y="300" width="96" height="26" rx="8" fill="rgba(236,72,153,0.35)" stroke="#ec4899"/>
+          <text x="500" y="317" fill="#f9a8d4">评估</text>
+          <rect x="356" y="240" width="96" height="26" rx="8" fill="rgba(0,212,170,0.35)" stroke="#00d4aa"/>
+          <text x="404" y="257" fill="#5eead4">损失</text>
+          <rect x="356" y="180" width="96" height="26" rx="8" fill="rgba(74,222,128,0.35)" stroke="#4ade80"/>
+          <text x="404" y="197" fill="#86efac">工程</text>
+        </g>
+
+        <!-- 外围邻居 -->
+        <g>
+          <rect x="40" y="330" width="190" height="56" rx="12" fill="#121a2e" stroke="#2e4068" stroke-width="1.4"/>
+          <text x="135" y="354" text-anchor="middle" font-size="13" font-weight="700" fill="#a9b6cd">传统机器学习</text>
+          <text x="135" y="374" text-anchor="middle" font-size="11" fill="#6d7d99">决策树、SVM、KNN</text>
+          <line x1="230" y1="330" x2="360" y2="268" stroke="#7f93b8" stroke-width="1.4" stroke-dasharray="5 4"/>
+        </g>
+        <g>
+          <rect x="770" y="330" width="190" height="56" rx="12" fill="#121a2e" stroke="#2e4068" stroke-width="1.4"/>
+          <text x="865" y="354" text-anchor="middle" font-size="13" font-weight="700" fill="#a9b6cd">数学 / 统计基础</text>
+          <text x="865" y="374" text-anchor="middle" font-size="11" fill="#6d7d99">线代、概率、最优化</text>
+          <line x1="770" y1="330" x2="640" y2="268" stroke="#7f93b8" stroke-width="1.4" stroke-dasharray="5 4"/>
+        </g>
+        <g>
+          <rect x="405" y="352" width="190" height="56" rx="12" fill="#121a2e" stroke="#2e4068" stroke-width="1.4"/>
+          <text x="500" y="376" text-anchor="middle" font-size="13" font-weight="700" fill="#a9b6cd">系统工程</text>
+          <text x="500" y="396" text-anchor="middle" font-size="11" fill="#6d7d99">部署、运维、产品化</text>
+          <line x1="500" y1="348" x2="500" y2="340" stroke="#7f93b8" stroke-width="1.4" stroke-dasharray="5 4"/>
+        </g>
+
+        <text x="500" y="78" text-anchor="middle" font-size="12" fill="#6d7d99">深度学习 = 机器学习的一个子集（用多层神经网络学表示）；机器学习 = AI 的一个子集（从数据学规律）</text>
+      </svg>
+      <div class="cap"><b>图 1-4 · 边界检查。</b>MECE 的"不漏"逼我们承认：深度学习外层还有机器学习、再外层还有 AI；而数学与系统工程是"支撑层"而不是"本体"。这样分类时你才不会把"框架选型"误当成深度学习核心。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>一句话边界：</strong>深度学习 = 用"多层神经网络"从数据中自动学出表示（特征）的机器学习方法。</li>
+      <li><strong>为什么边界有用：</strong>当别人说"AI 会取代 X"，你可以立刻判断他说的到底是 AI、ML 还是 DL——三者的能力范围差很远，这是批判性思维的第一课（第 4 章会放大讲）。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 视频 ============ -->
+  <section class="section">
+    <h2><span class="sec-no alt">▶</span>配合视频：先看一遍"全貌"</h2>
+    <p class="sec-desc">这节视频用一小时给你"整棵树"的体感。看完再回来读第 2 章，你会知道每个细节该挂在哪根树枝上。</p>
+    <div class="video-wrap">
+      <div class="ratio">
+        <iframe src="//player.bilibili.com/player.html?bvid=BV1v9v8BhEHr&page=1&high_quality=1&danmaku=0" scrolling="no" frameborder="no" allowfullscreen="true" title="李宏毅机器学习深度学习课程"></iframe>
+      </div>
+      <div class="video-cap">
+        <span class="v-title">🎬 李宏毅《机器学习深度学习》合集（2026 最新 86 集）——按你自己的节奏选看</span>
+        <a class="v-link" href="https://www.bilibili.com/video/BV1v9v8BhEHr/" target="_blank" rel="noopener">在 B 站打开 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 总结 ============ -->
+  <section class="section">
+    <h2><span class="sec-no alt3">★</span>本章小结</h2>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><div><b>切树</b><span>"学懂深度学习" → 6 根树枝：数据 / 模型 / 损失 / 优化 / 评估 / 工程，每根 3 片叶子。</span></div></div>
+      <div class="step"><span class="n">2</span><div><b>换坐标系</b><span>按生命周期再切一刀：架构层 → 训练层 → 推理层，与知识树交叉定位每个概念。</span></div></div>
+      <div class="step"><span class="n">3</span><div><b>对照代码</b><span>六行训练脚本就是六根树枝的直译，从此读代码 = 在地图上做标注。</span></div></div>
+      <div class="step"><span class="n">4</span><div><b>画边界</b><span>深度学习 ⊂ 机器学习 ⊂ AI；数学与工程是支撑，不是本体。</span></div></div>
+    </div>
+  </section>
+
+  <div class="pager">
+    <a href="index.html"><div class="dir">← 返回</div><div class="t">首页 · 总览</div></a>
+    <a class="next" href="chapter2.html"><div class="dir">下一章 →</div><div class="t">② 第一性原理：神经元到底在算什么</div></a>
+  </div>
+
+</main>
+
+<footer class="site">
+  <div>学科地图 × 深度学习 · 第 1 章 结构化思维</div>
+</footer>
+
+<button id="toTop" title="回到顶部">↑</button>
+<script src="js/main.js"></script>
+</body>
+</html>

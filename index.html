@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学科地图 × 深度学习 —— 把复杂问题拆清楚的中文图解教程</title>
+<meta name="description" content="用「系统思维、第一性原理、结构化思维、批判性思维、决策科学、复杂科学、工程分解、多元思维模型」八大学科透镜，由浅入深图解 AI 深度学习。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="topbar">
+  <a class="brand" href="index.html">
+    <span class="logo-dot">深</span>
+    学科地图 × 深度学习
+    <small>图文并茂 · 以图为主</small>
+  </a>
+  <div class="chip-nav">
+    <a class="chip" href="index.html">🏠 首页</a>
+    <a class="chip" href="chapter1.html">① 地图</a>
+    <a class="chip" href="chapter2.html">② 神经元</a>
+    <a class="chip" href="chapter3.html">③ 训练回路</a>
+    <a class="chip" href="chapter4.html">④ 模型体检</a>
+    <a class="chip" href="chapter5.html">⑤ 超参数决策</a>
+    <a class="chip" href="chapter6.html">⑥ 复杂涌现</a>
+    <a class="chip" href="chapter7.html">⑦ 工程落地</a>
+    <a class="chip" href="chapter8.html">⑧ 工具箱</a>
+  </div>
+</nav>
+<div class="read-progress"></div>
+
+<main class="container">
+
+  <!-- ============ HERO ============ -->
+  <header class="hero">
+    <span class="kicker">🧭 把复杂问题拆清楚的学科地图 · 应用到 AI 深度学习</span>
+    <h1>用 <span class="grad-text">8 大学科透镜</span>，<br>拆开深度学习这头大象</h1>
+    <p class="sub">深度学习不难懂，难的是没人把它拆给你看。本站把「系统思维、第一性原理、结构化思维、批判性思维、决策科学、复杂科学、工程分解、多元思维模型」八种拆解问题的学科，逐一应用到深度学习上——每一章配大量手绘 SVG 图解，由浅入深，文字只讲要点。</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="chapter1.html">🚀 从第 1 章开始学</a>
+      <a class="btn btn-ghost" href="#map">👀 先看总览图</a>
+    </div>
+  </header>
+
+  <!-- ============ 总览大图 ============ -->
+  <section id="map">
+    <div class="section-title"><span class="bar"></span><h2>总览：八大学科 → 八个章节</h2></div>
+    <p class="section-sub">同一门深度学习，八种拆法。每一种学科给出一个独特的切入点，拼起来就是完整的地图。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="八大学科与深度学习章节对应关系总览图">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#7f93b8"/>
+          </marker>
+          <marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#00d4aa"/>
+          </marker>
+        </defs>
+
+        <!-- 标题 -->
+        <text x="500" y="34" text-anchor="middle" font-size="22" font-weight="800" fill="#e8eef9">八大学科 × 深度学习：一张图看懂全站结构</text>
+        <text x="500" y="56" text-anchor="middle" font-size="13.5" fill="#6d7d99">中心是同一个学习对象，周围是八种拆解它的思维透镜（颜色 = 各章主题色）</text>
+
+        <!-- 中心 -->
+        <g>
+          <rect x="378" y="272" width="244" height="86" rx="43" fill="url(#gradC)" stroke="#00d4aa" stroke-width="2"/>
+          <text x="500" y="308" text-anchor="middle" font-size="20" font-weight="900" fill="#06121a">AI 深度学习</text>
+          <text x="500" y="334" text-anchor="middle" font-size="13" font-weight="700" fill="#0a2b33">一个对象 · 八种拆法</text>
+        </g>
+
+        <!-- 左侧四个学科 -->
+        <!-- 1 结构化思维 -->
+        <g>
+          <rect x="36" y="52" width="232" height="78" rx="14" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.6"/>
+          <text x="152" y="82" text-anchor="middle" font-size="17" font-weight="800" fill="#c4b5fd">结构化思维</text>
+          <text x="152" y="106" text-anchor="middle" font-size="12.5" fill="#9aa7bd">MECE 切分 · 问题树</text>
+          <text x="152" y="122" text-anchor="middle" font-size="11.5" fill="#8b5cf6" font-weight="700">→ 第①章 · 先画地图</text>
+          <line x1="268" y1="91" x2="376" y2="291" stroke="#7f93b8" stroke-width="1.8" marker-end="url(#arr)"/>
+        </g>
+        <!-- 2 第一性原理 -->
+        <g>
+          <rect x="36" y="166" width="232" height="78" rx="14" fill="rgba(56,163,255,0.12)" stroke="#38a3ff" stroke-width="1.6"/>
+          <text x="152" y="196" text-anchor="middle" font-size="17" font-weight="800" fill="#93c5fd">第一性原理</text>
+          <text x="152" y="220" text-anchor="middle" font-size="12.5" fill="#9aa7bd">剥术语 · 回到基本事实</text>
+          <text x="152" y="236" text-anchor="middle" font-size="11.5" fill="#38a3ff" font-weight="700">→ 第②章 · 神经元本质</text>
+          <line x1="268" y1="205" x2="376" y2="296" stroke="#7f93b8" stroke-width="1.8" marker-end="url(#arr)"/>
+        </g>
+        <!-- 3 系统思维 -->
+        <g>
+          <rect x="36" y="280" width="232" height="78" rx="14" fill="rgba(0,212,170,0.12)" stroke="#00d4aa" stroke-width="1.6"/>
+          <text x="152" y="310" text-anchor="middle" font-size="17" font-weight="800" fill="#6ee7c8">系统思维</text>
+          <text x="152" y="334" text-anchor="middle" font-size="12.5" fill="#9aa7bd">反馈回路 · 杠杆点</text>
+          <text x="152" y="350" text-anchor="middle" font-size="11.5" fill="#00d4aa" font-weight="700">→ 第③章 · 训练回路</text>
+          <line x1="268" y1="319" x2="376" y2="319" stroke="#7f93b8" stroke-width="1.8" marker-end="url(#arr)"/>
+        </g>
+        <!-- 4 批判性思维 -->
+        <g>
+          <rect x="36" y="394" width="232" height="78" rx="14" fill="rgba(245,166,35,0.12)" stroke="#f5a623" stroke-width="1.6"/>
+          <text x="152" y="424" text-anchor="middle" font-size="17" font-weight="800" fill="#fcd34d">批判性思维</text>
+          <text x="152" y="448" text-anchor="middle" font-size="12.5" fill="#9aa7bd">找假设 · 排谬误</text>
+          <text x="152" y="464" text-anchor="middle" font-size="11.5" fill="#f5a623" font-weight="700">→ 第④章 · 模型体检</text>
+          <line x1="268" y1="433" x2="376" y2="342" stroke="#7f93b8" stroke-width="1.8" marker-end="url(#arr)"/>
+        </g>
+
+        <!-- 右侧四个学科 -->
+        <!-- 5 决策科学 -->
+        <g>
+          <rect x="732" y="52" width="232" height="78" rx="14" fill="rgba(236,72,153,0.12)" stroke="#ec4899" stroke-width="1.6"/>
+          <text x="848" y="82" text-anchor="middle" font-size="17" font-weight="800" fill="#f9a8d4">决策科学</text>
+          <text x="848" y="106" text-anchor="middle" font-size="12.5" fill="#9aa7bd">不确定下做选择</text>
+          <text x="848" y="122" text-anchor="middle" font-size="11.5" fill="#ec4899" font-weight="700">→ 第⑤章 · 超参数决策</text>
+          <line x1="732" y1="91" x2="624" y2="291" stroke="#7f93b8" stroke-width="1.8" marker-end="url(#arr)"/>
+        </g>
+        <!-- 6 复杂科学 -->
+        <g>
+          <rect x="732" y="166" width="232" height="78" rx="14" fill="rgba(74,222,128,0.12)" stroke="#4ade80" stroke-width="1.6"/>
+          <text x="848" y="196" text-anchor="middle" font-size="17" font-weight="800" fill="#86efac">复杂科学 / 控制论</text>
+          <text x="848" y="220" text-anchor="middle" font-size="12.5" fill="#9aa7bd">涌现 · 自组织 · 幂律</text>
+          <text x="848" y="236" text-anchor="middle" font-size="11.5" fill="#4ade80" font-weight="700">→ 第⑥章 · 复杂涌现</text>
+          <line x1="732" y1="205" x2="624" y2="296" stroke="#7f93b8" stroke-width="1.8" marker-end="url(#arr)"/>
+        </g>
+        <!-- 7 工程分解 -->
+        <g>
+          <rect x="732" y="280" width="232" height="78" rx="14" fill="rgba(250,204,21,0.12)" stroke="#facc15" stroke-width="1.6"/>
+          <text x="848" y="310" text-anchor="middle" font-size="17" font-weight="800" fill="#fde047">工程分解</text>
+          <text x="848" y="334" text-anchor="middle" font-size="12.5" fill="#9aa7bd">需求 → 模块 → 接口</text>
+          <text x="848" y="350" text-anchor="middle" font-size="11.5" fill="#facc15" font-weight="700">→ 第⑦章 · 工程落地</text>
+          <line x1="732" y1="319" x2="624" y2="319" stroke="#7f93b8" stroke-width="1.8" marker-end="url(#arr)"/>
+        </g>
+        <!-- 8 多元思维模型 -->
+        <g>
+          <rect x="732" y="394" width="232" height="78" rx="14" fill="rgba(245,87,108,0.12)" stroke="#f5576c" stroke-width="1.6"/>
+          <text x="848" y="424" text-anchor="middle" font-size="17" font-weight="800" fill="#fda4af">多元思维模型</text>
+          <text x="848" y="448" text-anchor="middle" font-size="12.5" fill="#9aa7bd">多透镜交叉验证</text>
+          <text x="848" y="464" text-anchor="middle" font-size="11.5" fill="#f5576c" font-weight="700">→ 第⑧章 · 工具箱</text>
+          <line x1="732" y1="433" x2="624" y2="342" stroke="#7f93b8" stroke-width="1.8" marker-end="url(#arr)"/>
+        </g>
+
+        <!-- 底部总结 -->
+        <rect x="330" y="512" width="340" height="60" rx="30" fill="rgba(139,92,246,0.10)" stroke="#8b5cf6" stroke-width="1.4" stroke-dasharray="6 5"/>
+        <text x="500" y="538" text-anchor="middle" font-size="15" font-weight="800" fill="#c4b5fd">组合拳口诀</text>
+        <text x="500" y="558" text-anchor="middle" font-size="12.5" fill="#9aa7bd">先切树 → 再溯源 → 看回路 → 排谬误 → 定取舍 → 见涌现 → 能落地 → 多验证</text>
+      </svg>
+      <div class="cap"><b>图 0-1 · 学科地图总览。</b>这张图的读法是：从任何一个学科节点出发，顺着箭头看向中心——你就在用一种新的透镜重新看深度学习。全站 8 章正是这 8 条视线逐一展开。</div>
+    </div>
+  </section>
+
+  <!-- ============ 学习路径 ============ -->
+  <section>
+    <div class="section-title"><span class="bar"></span><h2>由浅入深：四阶段学习路径</h2></div>
+    <p class="section-sub">从"看懂一张图"到"能落地一个项目"，全站只分四步，每步两章，难度螺旋上升。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四阶段学习路径图">
+        <defs>
+          <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#38a3ff"/>
+          </marker>
+          <linearGradient id="gradC" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#00d4aa"/><stop offset="100%" stop-color="#38a3ff"/>
+          </linearGradient>
+          <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#6d28d9"/></linearGradient>
+          <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38a3ff"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient>
+          <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00d4aa"/><stop offset="100%" stop-color="#0d9488"/></linearGradient>
+          <linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#dc2626"/></linearGradient>
+        </defs>
+
+        <!-- 阶段 1 -->
+        <g>
+          <rect x="20" y="70" width="215" height="200" rx="18" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.6"/>
+          <rect x="20" y="70" width="215" height="44" rx="18" fill="url(#g1)"/>
+          <text x="127" y="92" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">阶段一 · 打地基</text>
+          <text x="127" y="112" text-anchor="middle" font-size="11.5" fill="#e9d5ff">第 ①② 章</text>
+          <text x="127" y="146" text-anchor="middle" font-size="15" font-weight="800" fill="#c4b5fd">先有地图，再看零件</text>
+          <text x="127" y="172" text-anchor="middle" font-size="12.5" fill="#9aa7bd">① 结构化思维 → 全景地图</text>
+          <text x="127" y="194" text-anchor="middle" font-size="12.5" fill="#9aa7bd">② 第一性原理 → 神经元本质</text>
+          <text x="127" y="230" text-anchor="middle" font-size="12" fill="#6d7d99">产出：能默画知识树，</text>
+          <text x="127" y="248" text-anchor="middle" font-size="12" fill="#6d7d99">能徒手画一个神经元</text>
+        </g>
+        <line x1="242" y1="170" x2="276" y2="170" stroke="#38a3ff" stroke-width="2.4" marker-end="url(#arr2)"/>
+
+        <!-- 阶段 2 -->
+        <g>
+          <rect x="283" y="70" width="215" height="200" rx="18" fill="rgba(56,163,255,0.08)" stroke="#38a3ff" stroke-width="1.6"/>
+          <rect x="283" y="70" width="215" height="44" rx="18" fill="url(#g2)"/>
+          <text x="390" y="92" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">阶段二 · 懂原理</text>
+          <text x="390" y="112" text-anchor="middle" font-size="11.5" fill="#bfdbfe">第 ③④ 章</text>
+          <text x="390" y="146" text-anchor="middle" font-size="15" font-weight="800" fill="#93c5fd">训练是什么，病怎么查</text>
+          <text x="390" y="172" text-anchor="middle" font-size="12.5" fill="#9aa7bd">③ 系统思维 → 训练反馈回路</text>
+          <text x="390" y="194" text-anchor="middle" font-size="12.5" fill="#9aa7bd">④ 批判性思维 → 模型体检</text>
+          <text x="390" y="230" text-anchor="middle" font-size="12" fill="#6d7d99">产出：讲清梯度下降，</text>
+          <text x="390" y="248" text-anchor="middle" font-size="12" fill="#6d7d99">能诊断过拟合/欠拟合</text>
+        </g>
+        <line x1="505" y1="170" x2="539" y2="170" stroke="#38a3ff" stroke-width="2.4" marker-end="url(#arr2)"/>
+
+        <!-- 阶段 3 -->
+        <g>
+          <rect x="546" y="70" width="215" height="200" rx="18" fill="rgba(0,212,170,0.08)" stroke="#00d4aa" stroke-width="1.6"/>
+          <rect x="546" y="70" width="215" height="44" rx="18" fill="url(#g3)"/>
+          <text x="653" y="92" text-anchor="middle" font-size="14" font-weight="800" fill="#042f2e">阶段三 · 上台阶</text>
+          <text x="653" y="112" text-anchor="middle" font-size="11.5" fill="#99f6e4">第 ⑤⑥ 章</text>
+          <text x="653" y="146" text-anchor="middle" font-size="15" font-weight="800" fill="#5eead4">会选参数，懂大模型</text>
+          <text x="653" y="172" text-anchor="middle" font-size="12.5" fill="#9aa7bd">⑤ 决策科学 → 超参数决策</text>
+          <text x="653" y="194" text-anchor="middle" font-size="12.5" fill="#9aa7bd">⑥ 复杂科学 → Transformer 与涌现</text>
+          <text x="653" y="230" text-anchor="middle" font-size="12" fill="#6d7d99">产出：会做实验决策，</text>
+          <text x="653" y="248" text-anchor="middle" font-size="12" fill="#6d7d99">理解缩放定律与涌现</text>
+        </g>
+        <line x1="768" y1="170" x2="802" y2="170" stroke="#38a3ff" stroke-width="2.4" marker-end="url(#arr2)"/>
+
+        <!-- 阶段 4 -->
+        <g>
+          <rect x="809" y="70" width="171" height="200" rx="18" fill="rgba(245,166,35,0.08)" stroke="#f5a623" stroke-width="1.6"/>
+          <rect x="809" y="70" width="171" height="44" rx="18" fill="url(#g4)"/>
+          <text x="894" y="92" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">阶段四 · 能落地</text>
+          <text x="894" y="112" text-anchor="middle" font-size="11.5" fill="#fef3c7">第 ⑦⑧ 章</text>
+          <text x="894" y="146" text-anchor="middle" font-size="15" font-weight="800" fill="#fcd34d">做出产品，收束成法</text>
+          <text x="894" y="172" text-anchor="middle" font-size="12.5" fill="#9aa7bd">⑦ 工程分解 → 工程落地</text>
+          <text x="894" y="194" text-anchor="middle" font-size="12.5" fill="#9aa7bd">⑧ 多元思维 → 工具箱</text>
+          <text x="894" y="230" text-anchor="middle" font-size="12" fill="#6d7d99">产出：能部署一个</text>
+          <text x="894" y="248" text-anchor="middle" font-size="12" fill="#6d7d99">模型，能复述方法</text>
+        </g>
+
+        <!-- 底部梯度线 -->
+        <line x1="20" y1="300" x2="980" y2="300" stroke="#223153" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="20" cy="300" r="7" fill="#8b5cf6"/>
+        <circle cx="340" cy="300" r="7" fill="#38a3ff"/>
+        <circle cx="660" cy="300" r="7" fill="#00d4aa"/>
+        <circle cx="980" cy="300" r="7" fill="#f5a623"/>
+        <text x="500" y="326" text-anchor="middle" font-size="13" fill="#6d7d99">难度与抽象度 ↑　从"看得见的图"走向"看不见的系统"</text>
+      </svg>
+      <div class="cap"><b>图 0-2 · 四阶段路径。</b>每一阶段都是"一张图打底 + 一个原理深化"。建议按顺序学，但每章都独立成篇，跳着看也不迷路。</div>
+    </div>
+  </section>
+
+  <!-- ============ 章节卡片 ============ -->
+  <section>
+    <div class="section-title"><span class="bar"></span><h2>八章导航</h2></div>
+    <p class="section-sub">每章 = 1 种拆解学科 + 3~5 张手绘 SVG 图解 + 1 个视频 + 若干要点。点击进入。</p>
+
+    <div class="chapter-grid">
+      <a class="chapter-card" href="chapter1.html">
+        <span class="no">01</span>
+        <span class="tag tag-t1">结构化思维 · MECE</span>
+        <h3>先画一张深度学习地图</h3>
+        <p>用"不重不漏"的切分法，把深度学习拆成数据、模型、损失、优化、评估、工程六根树枝，先建立全局坐标系。</p>
+        <div class="learn"><span>知识树</span><span>三层架构</span><span>训练脚本拆解</span></div>
+      </a>
+
+      <a class="chapter-card" href="chapter2.html">
+        <span class="no">02</span>
+        <span class="tag tag-t2">第一性原理</span>
+        <h3>神经元到底在算什么</h3>
+        <p>剥掉所有黑话：神经网络 = 一堆"加权求和 + 非线性拐弯"的嵌套。看懂一个神经元，就看懂了 90% 的模型。</p>
+        <div class="learn"><span>神经元解剖</span><span>感知机画线</span><span>万能逼近</span></div>
+      </a>
+
+      <a class="chapter-card" href="chapter3.html">
+        <span class="no">03</span>
+        <span class="tag tag-t3">系统思维 · 反馈回路</span>
+        <h3>训练 = 一个巨大的反馈回路</h3>
+        <p>数据→预测→损失→梯度→更新，一圈一圈转。用存量/流量/杠杆点看训练，比背公式快十倍。</p>
+        <div class="learn"><span>训练闭环</span><span>梯度下降</span><span>学习率杠杆</span></div>
+      </a>
+
+      <a class="chapter-card" href="chapter4.html">
+        <span class="no">04</span>
+        <span class="tag tag-t4">批判性思维</span>
+        <h3>给模型做体检</h3>
+        <p>模型不会告诉你它哪里错了，得你自己问。偏差-方差、过拟合、数据泄露——一套"医疗手册"式诊断流程。</p>
+        <div class="learn"><span>过拟合诊断</span><span>偏差方差</span><span>数据泄露</span></div>
+      </a>
+
+      <a class="chapter-card" href="chapter5.html">
+        <span class="no">05</span>
+        <span class="tag tag-t5">决策科学</span>
+        <h3>超参数与实验决策</h3>
+        <p>学习率、批大小、网络宽度……深度学习就是一连串在不确定性下的选择。用决策树、预验和搜索策略做决定。</p>
+        <div class="learn"><span>决策树</span><span>预验 Premortem</span><span>搜索策略</span></div>
+      </a>
+
+      <a class="chapter-card" href="chapter6.html">
+        <span class="no">06</span>
+        <span class="tag tag-t6">复杂科学 · 涌现</span>
+        <h3>Transformer 与涌现</h3>
+        <p>为什么大模型"突然"会了？注意力机制、缩放定律、涌现阶梯——用复杂科学的语言解释大模型时代。</p>
+        <div class="learn"><span>注意力 QKV</span><span>缩放定律</span><span>涌现能力</span></div>
+      </a>
+
+      <a class="chapter-card" href="chapter7.html">
+        <span class="no">07</span>
+        <span class="tag tag-t7">工程分解</span>
+        <h3>从实验到产品</h3>
+        <p>模型只是产品的一小块。数据管线、训练基建、推理服务、监控闭环——把模糊需求拆成可执行的模块。</p>
+        <div class="learn"><span>全流程管道</span><span>数据管线</span><span>训练/推理分离</span></div>
+      </a>
+
+      <a class="chapter-card" href="chapter8.html">
+        <span class="no">08</span>
+        <span class="tag tag-t8">多元思维模型</span>
+        <h3>综合工具箱：收束成法</h3>
+        <p>八种学科组合拳 + 一个真实案例（大模型为什么胡说）用五种模型交叉解释 + 12 周自学计划，毕业典礼。</p>
+        <div class="learn"><span>组合拳流程</span><span>幻觉案例</span><span>12周计划</span></div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ 视频推荐 ============ -->
+  <section>
+    <div class="section-title"><span class="bar"></span><h2>🎬 配套视频（已嵌在各章内）</h2></div>
+    <p class="section-sub">每章正文里都嵌有一段 B 站公开课（李宏毅 / 吴恩达 / 3Blue1Brown / Transformer 动画），图文看累了就换视频换口味。这里放三支全站最值得先看的。</p>
+
+    <div class="video-wrap">
+      <div class="ratio">
+        <iframe src="//player.bilibili.com/player.html?bvid=BV1gEYVzWEN9&page=1&high_quality=1&danmaku=0" scrolling="no" frameborder="no" allowfullscreen="true" title="深度学习入门动画教程"></iframe>
+      </div>
+      <div class="video-cap">
+        <span class="v-title">🎬 全网最通俗的深度学习入门（动画讲解）—— 建议 0 基础先看</span>
+        <a class="v-link" href="https://www.bilibili.com/video/BV1gEYVzWEN9/" target="_blank" rel="noopener">在 B 站打开 ↗</a>
+      </div>
+    </div>
+
+    <div class="chapter-grid" style="margin-top:20px">
+      <div class="chapter-card" style="cursor:default">
+        <span class="tag tag-t2">推荐一</span>
+        <h3>📐 3Blue1Brown 人工智能系列</h3>
+        <p>可视化的天花板：从神经元到 Transformer，每一帧都是"图解思维"的典范，与本网站理念完全一致。</p>
+        <div class="learn"><span><a href="https://www.bilibili.com/video/BV1XKaUzsEhX/" target="_blank" rel="noopener" style="color:#38a3ff">B 站观看 ↗</a></span></div>
+      </div>
+      <div class="chapter-card" style="cursor:default">
+        <span class="tag tag-t1">推荐二</span>
+        <h3>🗣️ 李宏毅《机器学习深度学习》</h3>
+        <p>中文圈口碑最好的系统课，幽默且"讲人话"，适合跟着把第 3~6 章的内容过一遍。</p>
+        <div class="learn"><span><a href="https://www.bilibili.com/video/BV1kDfXBNEgG/" target="_blank" rel="noopener" style="color:#38a3ff">B 站观看 ↗</a></span></div>
+      </div>
+      <div class="chapter-card" style="cursor:default">
+        <span class="tag tag-t4">推荐三</span>
+        <h3>🌍 吴恩达《深度学习》中文语音版</h3>
+        <p>最经典的入门体系课，结构化程度极高，正好呼应本书第 1 章的 MECE 地图。</p>
+        <div class="learn"><span><a href="https://www.bilibili.com/video/BV1xjAhz9Egd/" target="_blank" rel="noopener" style="color:#38a3ff">B 站观看 ↗</a></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 方法论 ============ -->
+  <section>
+    <div class="section-title"><span class="bar"></span><h2>这份教材是怎么来的</h2></div>
+    <div class="mind">
+      <div class="icon">🧭</div>
+      <div>
+        <h4>方法源头：把复杂问题拆清楚的学科地图</h4>
+        <p>本站的骨架，来自桌面上那份《能把复杂问题拆清楚的学科地图.md》。它指出：没有单一学科能拆清复杂问题，要的是八种互补范式各管一段——有的管拆结构、有的管溯本质、有的管看动态、有的管防错觉。我们把同一套组合拳，原样应用到了"深度学习"这个现代最典型的复杂问题上。</p>
+      </div>
+    </div>
+    <div class="points">
+      <li><strong>以图为主：</strong>全站 30+ 张手绘 SVG。每张图只讲一个概念，复杂流程用箭头串成故事，可直接截图进笔记。</li>
+      <li><strong>文字只讲要点：</strong>每个小节用 3~5 条要点收束，不堆公式，公式只在你需要时出现。</li>
+      <li><strong>每章一个学科透镜：</strong>第 N 章 = 第 N 种拆法，章节顺序 = 学科地图推荐的学习顺序。</li>
+      <li><strong>视频补充：</strong>每章 1 段精选公开课，图文 + 视频双通道，任选一条你学得进去的。</li>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div>学科地图 × 深度学习 · 一个把复杂问题拆清楚的图解教程</div>
+  <div style="margin-top:6px">灵感来源：桌面《能把复杂问题拆清楚的学科地图.md》 · 图全部手绘 SVG · 视频链接来自 B 站公开课</div>
+  <div style="margin-top:6px">Made with <span class="heart">♥</span> for 想真正搞懂 AI 的你</div>
+</footer>
+
+<button id="toTop" title="回到顶部">↑</button>
+<script src="js/main.js"></script>
+</body>
+</html>

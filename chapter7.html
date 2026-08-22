@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第7章 从实验到产品 —— 学科地图 × 深度学习</title>
+<meta name="description" content="用工程分解（需求→模块→接口→约束）理解深度学习落地：全流程管道、数据管线、训练推理分离、MLOps。SVG 图解为主。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="topbar">
+  <a class="brand" href="index.html">
+    <span class="logo-dot">深</span>
+    学科地图 × 深度学习
+  </a>
+  <div class="chip-nav">
+    <a class="chip" href="index.html">🏠 首页</a>
+    <a class="chip" href="chapter1.html">① 地图</a>
+    <a class="chip" href="chapter2.html">② 神经元</a>
+    <a class="chip" href="chapter3.html">③ 训练回路</a>
+    <a class="chip" href="chapter4.html">④ 模型体检</a>
+    <a class="chip" href="chapter5.html">⑤ 超参数决策</a>
+    <a class="chip" href="chapter6.html">⑥ 复杂涌现</a>
+    <a class="chip" href="chapter7.html">⑦ 工程落地</a>
+    <a class="chip" href="chapter8.html">⑧ 工具箱</a>
+  </div>
+</nav>
+<div class="read-progress"></div>
+
+<main class="container">
+
+  <header class="ch-hero">
+    <div class="crumb"><a href="index.html">首页</a> / 第 7 章</div>
+    <h1>🏗️ 从实验到产品</h1>
+    <div class="meta">
+      <span class="pill">学科透镜：工程分解（需求 → 接口 → 模块 → 约束）</span>
+      <span class="pill">难度：★★★☆☆</span>
+      <span class="pill">本章 4 图 + 1 视频</span>
+    </div>
+    <p class="lead">实验室里"跑通一个 notebook"和产品里"服务几百万用户"，中间隔着整个工程学科。SICP 教我们的第一课：把模糊需求拆成接口、模块与约束。本章把"做个 AI 产品"拆成一条管道和两个世界：<b>训练世界</b>（离线、算钱、慢慢来）和<b>推理世界</b>（在线、算延迟、7×24）。最后给你 MLOps 的最小闭环。</p>
+  </header>
+
+  <div class="mind">
+    <div class="icon">🧱</div>
+    <div>
+      <h4>本学科心法：先定接口，再填实现；把约束写进设计</h4>
+      <p>工程分解的次序：需求 → 拆模块 → 定接口（模块之间怎么对接）→ 定约束（延迟、成本、规模）→ 最后才写代码。模型只是其中一个模块。</p>
+    </div>
+  </div>
+
+  <!-- ============ 7.1 全流程管道 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">7.1</span>一个 AI 产品的全流程管道</h2>
+    <p class="sec-desc">先俯瞰全局：从需求到迭代，六个环节，一个闭环。注意"模型训练"只占其中一小格。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI 产品全流程管道图">
+        <defs>
+          <marker id="pipe1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#38a3ff"/>
+          </marker>
+          <marker id="pipe2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#00d4aa"/>
+          </marker>
+        </defs>
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">六个环节 = 一条产品管道（模型训练只是其中一格）</text>
+
+        <!-- 六模块 -->
+        <g>
+          <rect x="24" y="80" width="150" height="110" rx="14" fill="rgba(139,92,246,0.10)" stroke="#8b5cf6" stroke-width="1.6"/>
+          <text x="99" y="122" text-anchor="middle" font-size="14" font-weight="800" fill="#c4b5fd">① 需求</text>
+          <text x="99" y="148" text-anchor="middle" font-size="11.5" fill="#9aa7bd">给谁用？</text>
+          <text x="99" y="168" text-anchor="middle" font-size="11.5" fill="#9aa7bd">指标是什么？</text>
+          <text x="99" y="186" text-anchor="middle" font-size="11" fill="#6d7d99">（先于一切）</text>
+
+          <rect x="188" y="80" width="150" height="110" rx="14" fill="rgba(56,163,255,0.10)" stroke="#38a3ff" stroke-width="1.6"/>
+          <text x="263" y="122" text-anchor="middle" font-size="14" font-weight="800" fill="#93c5fd">② 数据</text>
+          <text x="263" y="148" text-anchor="middle" font-size="11.5" fill="#9aa7bd">采集/清洗/标注</text>
+          <text x="263" y="168" text-anchor="middle" font-size="11.5" fill="#9aa7bd">版本化</text>
+          <text x="263" y="186" text-anchor="middle" font-size="11" fill="#6d7d99">（常占 60% 时间）</text>
+
+          <rect x="352" y="80" width="150" height="110" rx="14" fill="rgba(0,212,170,0.10)" stroke="#00d4aa" stroke-width="1.6"/>
+          <text x="427" y="122" text-anchor="middle" font-size="14" font-weight="800" fill="#5eead4">③ 模型</text>
+          <text x="427" y="148" text-anchor="middle" font-size="11.5" fill="#9aa7bd">选型/训练/调参</text>
+          <text x="427" y="168" text-anchor="middle" font-size="11.5" fill="#9aa7bd">（第 3~6 章）</text>
+
+          <rect x="516" y="80" width="150" height="110" rx="14" fill="rgba(245,166,35,0.10)" stroke="#f5a623" stroke-width="1.6"/>
+          <text x="591" y="122" text-anchor="middle" font-size="14" font-weight="800" fill="#fcd34d">④ 评估</text>
+          <text x="591" y="148" text-anchor="middle" font-size="11.5" fill="#9aa7bd">体检/消融/</text>
+          <text x="591" y="168" text-anchor="middle" font-size="11.5" fill="#9aa7bd">线上小流量验证</text>
+          <text x="591" y="186" text-anchor="middle" font-size="11" fill="#6d7d99">（第 4 章）</text>
+
+          <rect x="680" y="80" width="150" height="110" rx="14" fill="rgba(236,72,153,0.10)" stroke="#ec4899" stroke-width="1.6"/>
+          <text x="755" y="122" text-anchor="middle" font-size="14" font-weight="800" fill="#f9a8d4">⑤ 部署</text>
+          <text x="755" y="148" text-anchor="middle" font-size="11.5" fill="#9aa7bd">推理服务/量化</text>
+          <text x="755" y="168" text-anchor="middle" font-size="11.5" fill="#9aa7bd">容器/接口</text>
+
+          <rect x="844" y="80" width="132" height="110" rx="14" fill="rgba(74,222,128,0.10)" stroke="#4ade80" stroke-width="1.6"/>
+          <text x="910" y="122" text-anchor="middle" font-size="14" font-weight="800" fill="#86efac">⑥ 监控</text>
+          <text x="910" y="148" text-anchor="middle" font-size="11.5" fill="#9aa7bd">延迟/漂移/</text>
+          <text x="910" y="168" text-anchor="middle" font-size="11.5" fill="#9aa7bd">用户反馈</text>
+        </g>
+
+        <!-- 横向箭头 -->
+        <g stroke="#38a3ff" stroke-width="2.8" marker-end="url(#pipe1)">
+          <line x1="174" y1="135" x2="184" y2="135"/>
+          <line x1="338" y1="135" x2="348" y2="135"/>
+          <line x1="502" y1="135" x2="512" y2="135"/>
+          <line x1="666" y1="135" x2="676" y2="135"/>
+          <line x1="830" y1="135" x2="840" y2="135"/>
+        </g>
+
+        <!-- 反馈回路 -->
+        <g stroke="#00d4aa" stroke-width="2.4" fill="none" stroke-dasharray="8 6">
+          <path d="M 910 194 Q 910 300 500 320 Q 90 300 99 194" marker-end="url(#pipe2)"/>
+        </g>
+        <text x="500" y="352" text-anchor="middle" font-size="12.5" fill="#5eead4" font-weight="700">监控发现问题 → 回到 ①/②/③ 迭代（产品永不完工，只有不断迭代）</text>
+
+        <text x="500" y="388" text-anchor="middle" font-size="12.5" fill="#6d7d99">工程分解口诀：先想清楚"每个环节的输入输出接口"，再逐环节填实现——管道才能并行、替换、回滚</text>
+      </svg>
+      <div class="cap"><b>图 7-1 · 产品管道。</b>六个环节首尾相接，外加一条迭代回路。注意③模型训练只是六分之一——"我模型很牛"不等于"产品成了"。接口先行，是工程和手艺的分水岭。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>最常见翻车点：</strong>跳过①直接训模型、跳过⑥上线即裸奔、②的数据没版本导致④无法复现。</li>
+      <li><strong>最小可行产品（MVP）思维：</strong>第一条管道不必全自动——先"人肉跑通"每个环节，再逐个自动化，风险最低。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 7.2 数据管线 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">7.2</span>数据管线：模型的"食品工厂"</h2>
+    <p class="sec-desc">数据是模型的饭。一条正规的数据管线像食品工厂：进料 → 清洗 → 质检 → 分装 → 保鲜。每个环节都标注"常见坑"。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="数据管线模块图">
+        <defs>
+          <marker id="data1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#38a3ff"/>
+          </marker>
+        </defs>
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">数据管线五道工序</text>
+
+        <g>
+          <rect x="24" y="80" width="170" height="120" rx="14" fill="rgba(139,92,246,0.10)" stroke="#8b5cf6" stroke-width="1.8"/>
+          <text x="109" y="116" text-anchor="middle" font-size="14" font-weight="800" fill="#c4b5fd">① 采集</text>
+          <text x="109" y="142" text-anchor="middle" font-size="11.5" fill="#9aa7bd">爬取/API/日志/众包</text>
+          <rect x="34" y="170" width="150" height="22" rx="8" fill="rgba(245,87,108,0.10)" stroke="#f5576c" stroke-width="1.1"/>
+          <text x="109" y="185" text-anchor="middle" font-size="10.5" fill="#fda4af">坑：来源混乱/重复/版权</text>
+
+          <rect x="214" y="80" width="170" height="120" rx="14" fill="rgba(56,163,255,0.10)" stroke="#38a3ff" stroke-width="1.8"/>
+          <text x="299" y="116" text-anchor="middle" font-size="14" font-weight="800" fill="#93c5fd">② 清洗</text>
+          <text x="299" y="142" text-anchor="middle" font-size="11.5" fill="#9aa7bd">去重/去噪/格式统一</text>
+          <rect x="224" y="170" width="150" height="22" rx="8" fill="rgba(245,87,108,0.10)" stroke="#f5576c" stroke-width="1.1"/>
+          <text x="299" y="185" text-anchor="middle" font-size="10.5" fill="#fda4af">坑：统计量污染测试集</text>
+
+          <rect x="404" y="80" width="170" height="120" rx="14" fill="rgba(0,212,170,0.10)" stroke="#00d4aa" stroke-width="1.8"/>
+          <text x="489" y="116" text-anchor="middle" font-size="14" font-weight="800" fill="#5eead4">③ 标注/质检</text>
+          <text x="489" y="142" text-anchor="middle" font-size="11.5" fill="#9aa7bd">打标签/交叉质检</text>
+          <rect x="414" y="170" width="150" height="22" rx="8" fill="rgba(245,87,108,0.10)" stroke="#f5576c" stroke-width="1.1"/>
+          <text x="489" y="185" text-anchor="middle" font-size="10.5" fill="#fda4af">坑：标注不一致=标签噪声</text>
+
+          <rect x="594" y="80" width="170" height="120" rx="14" fill="rgba(245,166,35,0.10)" stroke="#f5a623" stroke-width="1.8"/>
+          <text x="679" y="116" text-anchor="middle" font-size="14" font-weight="800" fill="#fcd34d">④ 增强/切分</text>
+          <text x="679" y="142" text-anchor="middle" font-size="11.5" fill="#9aa7bd">数据增强/随机划分</text>
+          <rect x="604" y="170" width="150" height="22" rx="8" fill="rgba(245,87,108,0.10)" stroke="#f5576c" stroke-width="1.1"/>
+          <text x="679" y="185" text-anchor="middle" font-size="10.5" fill="#fda4af">坑：时序数据要按时间切</text>
+
+          <rect x="784" y="80" width="192" height="120" rx="14" fill="rgba(74,222,128,0.10)" stroke="#4ade80" stroke-width="1.8"/>
+          <text x="880" y="116" text-anchor="middle" font-size="14" font-weight="800" fill="#86efac">⑤ 版本化</text>
+          <text x="880" y="142" text-anchor="middle" font-size="11.5" fill="#9aa7bd">快照/哈希/血缘记录</text>
+          <rect x="794" y="170" width="172" height="22" rx="8" fill="rgba(245,87,108,0.10)" stroke="#f5576c" stroke-width="1.1"/>
+          <text x="880" y="185" text-anchor="middle" font-size="10.5" fill="#fda4af">坑：数据变了模型却不自知</text>
+        </g>
+
+        <g stroke="#38a3ff" stroke-width="2.8" marker-end="url(#data1)">
+          <line x1="198" y1="140" x2="210" y2="140"/>
+          <line x1="388" y1="140" x2="400" y2="140"/>
+          <line x1="578" y1="140" x2="590" y2="140"/>
+          <line x1="768" y1="140" x2="780" y2="140"/>
+        </g>
+
+        <rect x="120" y="240" width="760" height="110" rx="16" fill="rgba(255,255,255,0.03)" stroke="#223153" stroke-width="1.4"/>
+        <text x="500" y="272" text-anchor="middle" font-size="14.5" font-weight="800" fill="#e8eef9">数据质量的黄金法则（工程界的共识）</text>
+        <text x="500" y="300" text-anchor="middle" font-size="12.5" fill="#a9b6cd">Garbage In, Garbage Out —— 垃圾进，垃圾出。数据质量决定模型上限，</text>
+        <text x="500" y="322" text-anchor="middle" font-size="12.5" fill="#a9b6cd">再好的模型结构也只是在逼近这个上限。多数项目：修数据比换模型见效快 10 倍。</text>
+      </svg>
+      <div class="cap"><b>图 7-2 · 数据管线。</b>五道工序 + 五条"坑"标注。工程分解在这里的价值：把"整理数据"这种模糊活儿，拆成有输入、有输出、有验收标准的五道工序。</div>
+    </div>
+  </section>
+
+  <!-- ============ 7.3 训练 vs 推理 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">7.3</span>两个世界：训练世界与推理世界</h2>
+    <p class="sec-desc">同一个模型文件，在两个世界过着完全不同的日子。工程上必须分别设计——这是最容易被人忽略的"约束"。模型文件只是中间产物，两边都要为它铺路。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="训练与推理架构分离图">
+        <defs>
+          <marker id="tw1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#38a3ff"/>
+          </marker>
+        </defs>
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">同一个模型文件，两个完全不同的世界</text>
+
+        <!-- 训练世界 -->
+        <g>
+          <rect x="30" y="60" width="440" height="300" rx="18" fill="rgba(56,163,255,0.06)" stroke="#38a3ff" stroke-width="1.8"/>
+          <rect x="30" y="60" width="440" height="44" rx="18" fill="rgba(56,163,255,0.25)"/>
+          <text x="250" y="88" text-anchor="middle" font-size="15" font-weight="800" fill="#93c5fd">训练世界（离线 · 实验室）</text>
+          <g font-size="12.5">
+            <rect x="60" y="126" width="380" height="40" rx="10" fill="#121a2e" stroke="#2e4068"/>
+            <text x="80" y="151" fill="#a9b6cd">⏱ 时间观念：慢没关系，跑几周都可以</text>
+            <rect x="60" y="178" width="380" height="40" rx="10" fill="#121a2e" stroke="#2e4068"/>
+            <text x="80" y="203" fill="#a9b6cd">📦 批处理：一次喂几千条样本（大 batch）</text>
+            <rect x="60" y="230" width="380" height="40" rx="10" fill="#121a2e" stroke="#2e4068"/>
+            <text x="80" y="255" fill="#a9b6cd">💰 关注成本：GPU 利用率越高越好</text>
+            <rect x="60" y="282" width="380" height="40" rx="10" fill="#121a2e" stroke="#2e4068"/>
+            <text x="80" y="307" fill="#a9b6cd">🧪 要能重跑：随机种子、日志、版本全记录</text>
+          </g>
+          <text x="250" y="352" text-anchor="middle" font-size="12" fill="#6d7d99">产出：一份模型权重文件（如 7B 参数的 14GB）</text>
+        </g>
+
+        <!-- 中间 -->
+        <g>
+          <rect x="480" y="130" width="40" height="160" rx="10" fill="rgba(0,212,170,0.12)" stroke="#00d4aa" stroke-width="2"/>
+          <text x="500" y="220" text-anchor="middle" font-size="12" fill="#5eead4" transform="rotate(90 500 220)">转换</text>
+          <line x1="474" y1="210" x2="470" y2="210" stroke="#00d4aa" stroke-width="2.4" marker-end="url(#tw1)"/>
+          <line x1="526" y1="210" x2="530" y2="210" stroke="#00d4aa" stroke-width="2.4" marker-end="url(#tw1)"/>
+        </g>
+
+        <!-- 推理世界 -->
+        <g>
+          <rect x="530" y="60" width="440" height="300" rx="18" fill="rgba(0,212,170,0.06)" stroke="#00d4aa" stroke-width="1.8"/>
+          <rect x="530" y="60" width="440" height="44" rx="18" fill="rgba(0,212,170,0.22)"/>
+          <text x="750" y="88" text-anchor="middle" font-size="15" font-weight="800" fill="#5eead4">推理世界（在线 · 生产）</text>
+          <g font-size="12.5">
+            <rect x="560" y="126" width="380" height="40" rx="10" fill="#121a2e" stroke="#2e4068"/>
+            <text x="580" y="151" fill="#a9b6cd">⏱ 延迟敏感：用户等 200ms 就烦了</text>
+            <rect x="560" y="178" width="380" height="40" rx="10" fill="#121a2e" stroke="#2e4068"/>
+            <text x="580" y="203" fill="#a9b6cd">📦 单条请求：一次只处理一个用户输入</text>
+            <rect x="560" y="230" width="380" height="40" rx="10" fill="#121a2e" stroke="#2e4068"/>
+            <text x="580" y="255" fill="#a9b6cd">📈 关注吞吐：并发、峰值、7×24 在线</text>
+            <rect x="560" y="282" width="380" height="40" rx="10" fill="#121a2e" stroke="#2e4068"/>
+            <text x="580" y="307" fill="#a9b6cd">🛡 要能回滚：灰度、监控、快速下线</text>
+          </g>
+          <text x="750" y="352" text-anchor="middle" font-size="12" fill="#6d7d99">服务形态：API 接口 / 边缘设备 / 手机 App 内嵌</text>
+        </g>
+
+        <!-- 底部 -->
+        <rect x="120" y="384" width="760" height="44" rx="12" fill="rgba(245,166,35,0.08)" stroke="#f5a623" stroke-width="1.4"/>
+        <text x="500" y="412" text-anchor="middle" font-size="13" fill="#fcd34d" font-weight="700">部署优化三件套（把大模型塞进生产环境）：量化（INT8/FP16）· 蒸馏（大模型教小模型）· 剪枝（砍不重要的参数）</text>
+      </svg>
+      <div class="cap"><b>图 7-3 · 两个世界。</b>训练要"利用率"和"可复现"，推理要"延迟"和"吞吐"——指标完全不同，所以架构分开设计（训练集群 vs 推理服务）。模型文件在两世界之间还要过一道"部署优化"关卡。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>显存是第一约束：</strong>7B 参数 FP16 约 14GB，两张普通卡才放得下——所以量化（INT8 减半）是推理标配。</li>
+      <li><strong>KV Cache 的工程意义（呼应第 1 章知识树）：</strong>大模型推理要缓存已算过的注意力键值，代价是显存随上下文线性增长——这就是长对话"越聊越贵"的根源。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 7.4 MLOps 闭环 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">7.4</span>MLOps 最小闭环：让实验可以复现</h2>
+    <p class="sec-desc">工程分解的最后一块：把"炼丹"变成"科学"。没有记录就没有科学——一个无法复现的实验等于没做。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MLOps 实验闭环图">
+        <defs>
+          <marker id="ml1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#38a3ff"/>
+          </marker>
+        </defs>
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">MLOps 最小闭环：记录 → 对比 → 复现 → 再实验</text>
+
+        <!-- 四个节点 -->
+        <g>
+          <rect x="60" y="150" width="200" height="90" rx="14" fill="rgba(56,163,255,0.12)" stroke="#38a3ff" stroke-width="2"/>
+          <text x="160" y="188" text-anchor="middle" font-size="14.5" font-weight="800" fill="#93c5fd">① 实验</text>
+          <text x="160" y="214" text-anchor="middle" font-size="11.5" fill="#9aa7bd">代码 + 超参 + 数据版本</text>
+
+          <rect x="400" y="150" width="200" height="90" rx="14" fill="rgba(0,212,170,0.12)" stroke="#00d4aa" stroke-width="2"/>
+          <text x="500" y="188" text-anchor="middle" font-size="14.5" font-weight="800" fill="#5eead4">② 记录</text>
+          <text x="500" y="214" text-anchor="middle" font-size="11.5" fill="#9aa7bd">指标 + 损失曲线 + 日志</text>
+
+          <rect x="740" y="150" width="200" height="90" rx="14" fill="rgba(245,166,35,0.12)" stroke="#f5a623" stroke-width="2"/>
+          <text x="840" y="188" text-anchor="middle" font-size="14.5" font-weight="800" fill="#fcd34d">③ 对比</text>
+          <text x="840" y="214" text-anchor="middle" font-size="11.5" fill="#9aa7bd">看板：哪个版本最好？</text>
+        </g>
+
+        <!-- 中心平台 -->
+        <g>
+          <circle cx="500" cy="290" r="62" fill="rgba(139,92,246,0.14)" stroke="#8b5cf6" stroke-width="2.2"/>
+          <text x="500" y="284" text-anchor="middle" font-size="13.5" font-weight="800" fill="#c4b5fd">实验追踪</text>
+          <text x="500" y="304" text-anchor="middle" font-size="11.5" fill="#9aa7bd">平台/表格</text>
+          <text x="500" y="322" text-anchor="middle" font-size="10.5" fill="#6d7d99">(如 W&amp;B / MLflow)</text>
+        </g>
+
+        <!-- 箭头 -->
+        <g stroke="#38a3ff" stroke-width="2.6" marker-end="url(#ml1)">
+          <line x1="264" y1="195" x2="396" y2="195"/>
+          <line x1="604" y1="195" x2="736" y2="195"/>
+          <path d="M 840 244 Q 840 300 566 300"/>
+          <path d="M 500 352 Q 500 372 160 372 Q 60 372 60 300 L 60 244"/>
+        </g>
+
+        <text x="330" y="182" text-anchor="middle" font-size="11" fill="#6d7d99">跑</text>
+        <text x="670" y="182" text-anchor="middle" font-size="11" fill="#6d7d99">存</text>
+        <text x="700" y="330" text-anchor="middle" font-size="11" fill="#6d7d99">查</text>
+        <text x="140" y="392" text-anchor="middle" font-size="11" fill="#6d7d99">复现/迭代（回到①）</text>
+
+        <!-- 底部 -->
+        <rect x="120" y="404" width="760" height="0" rx="10" fill="none"/>
+        <text x="500" y="420" text-anchor="middle" font-size="13" fill="#5eead4" font-weight="700">复现四件套：代码版本 + 数据版本 + 超参数 + 随机种子 —— 四样齐全，别人（或三个月后的你）才能复现你的结果</text>
+      </svg>
+      <div class="cap"><b>图 7-4 · MLOps 闭环。</b>工程分解的收尾：把"记忆"外包给系统。从跑第一个实验起就记录，比事后补记录靠谱一百倍。这也是《模型思维》里"可证伪性"的工程化——没有记录，你连"什么有效"都无法证明。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>开始用工具：</strong>个人起步可以先用"实验记录表 + 命名规范"（如 <code style="color:#5eead4">v3_lr1e-4_batch64_seed42</code>），团队再上 MLflow / W&amp;B 这类平台。</li>
+      <li><strong>监控不止是模型：</strong>数据分布漂移（第 4 章提到的 Q3）、模型输入变化、用户反馈回流——生产环境的"体检"永远在线（图 7-1 的第⑥环）。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 视频 ============ -->
+  <section class="section">
+    <h2><span class="sec-no alt">▶</span>配合视频：吴恩达深度学习（中文语音版）</h2>
+    <p class="sec-desc">工程章的配餐是吴恩达的体系课——他把"从想法到落地"的流程讲得最结构化，正好呼应本章的管道思维。</p>
+    <div class="video-wrap">
+      <div class="ratio">
+        <iframe src="//player.bilibili.com/player.html?bvid=BV1xjAhz9Egd&page=1&high_quality=1&danmaku=0" scrolling="no" frameborder="no" allowfullscreen="true" title="吴恩达深度学习中文语音版"></iframe>
+      </div>
+      <div class="video-cap">
+        <span class="v-title">🎬 吴恩达《深度学习》中文语音版（双语字幕 · 高清）—— 结构化程度极高，呼应第 1 章地图与本章管道</span>
+        <a class="v-link" href="https://www.bilibili.com/video/BV1xjAhz9Egd/" target="_blank" rel="noopener">在 B 站打开 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 总结 ============ -->
+  <section class="section">
+    <h2><span class="sec-no alt3">★</span>本章小结</h2>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><div><b>看管道</b><span>需求 → 数据 → 模型 → 评估 → 部署 → 监控，闭环迭代。模型只是六分之一。</span></div></div>
+      <div class="step"><span class="n">2</span><div><b>建数据管线</b><span>采集 → 清洗 → 标注 → 切分 → 版本化，五道工序各有验收标准。</span></div></div>
+      <div class="step"><span class="n">3</span><div><b>分两个世界</b><span>训练要利用率/可复现，推理要延迟/吞吐；部署优化三件套：量化、蒸馏、剪枝。</span></div></div>
+      <div class="step"><span class="n">4</span><div><b>上 MLOps 闭环</b><span>实验 → 记录 → 对比 → 复现；复现四件套：代码 + 数据 + 超参 + 种子。</span></div></div>
+    </div>
+  </section>
+
+  <div class="pager">
+    <a href="chapter6.html"><div class="dir">← 上一章</div><div class="t">⑥ 复杂科学：Transformer 与涌现</div></a>
+    <a class="next" href="chapter8.html"><div class="dir">下一章 →</div><div class="t">⑧ 多元思维模型：综合工具箱</div></a>
+  </div>
+
+</main>
+
+<footer class="site">
+  <div>学科地图 × 深度学习 · 第 7 章 工程分解</div>
+</footer>
+
+<button id="toTop" title="回到顶部">↑</button>
+<script src="js/main.js"></script>
+</body>
+</html>

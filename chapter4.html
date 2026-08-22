@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第4章 给模型做体检 —— 学科地图 × 深度学习</title>
+<meta name="description" content="用批判性思维诊断深度学习模型：过拟合、欠拟合、偏差方差、训练验证测试集、数据泄露。SVG 图解为主。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="topbar">
+  <a class="brand" href="index.html">
+    <span class="logo-dot">深</span>
+    学科地图 × 深度学习
+  </a>
+  <div class="chip-nav">
+    <a class="chip" href="index.html">🏠 首页</a>
+    <a class="chip" href="chapter1.html">① 地图</a>
+    <a class="chip" href="chapter2.html">② 神经元</a>
+    <a class="chip" href="chapter3.html">③ 训练回路</a>
+    <a class="chip" href="chapter4.html">④ 模型体检</a>
+    <a class="chip" href="chapter5.html">⑤ 超参数决策</a>
+    <a class="chip" href="chapter6.html">⑥ 复杂涌现</a>
+    <a class="chip" href="chapter7.html">⑦ 工程落地</a>
+    <a class="chip" href="chapter8.html">⑧ 工具箱</a>
+  </div>
+</nav>
+<div class="read-progress"></div>
+
+<main class="container">
+
+  <header class="ch-hero">
+    <div class="crumb"><a href="index.html">首页</a> / 第 4 章</div>
+    <h1>🏥 给模型做体检</h1>
+    <div class="meta">
+      <span class="pill">学科透镜：批判性思维（找假设 / 排谬误 / 验证据）</span>
+      <span class="pill">难度：★★★☆☆</span>
+      <span class="pill">本章 4 图 + 1 视频</span>
+    </div>
+    <p class="lead">第 3 章说"损失低了就学会了"——批判性思维立刻反问：<b>谁说的？依据呢？</b>模型自己永远说"我很好"，因为它只会告诉你训练数据上的表现。真实世界里有两大刺客：模型"背答案"（过拟合）和"没学够"（欠拟合），还有最阴险的"作弊"（数据泄露）。本章给你一套"医疗手册"：怎么问、怎么看指标、怎么下诊断、怎么开药方。</p>
+  </header>
+
+  <div class="mind">
+    <div class="icon">🔍</div>
+    <div>
+      <h4>本学科心法：先列假设，再找反例</h4>
+      <p>《学会提问》的流程搬到模型上：结论（模型 99% 准确）→ 理由（测试集上算的）→ 假设（测试集没泄露、分布没变）。每一步都问"这个假设成立吗？"——批判性思维是"模型体检"的底层操作系统。</p>
+    </div>
+  </div>
+
+  <!-- ============ 4.1 三种拟合 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">4.1</span>体检第一课：欠拟合 / 刚好 / 过拟合</h2>
+    <p class="sec-desc">模型在训练数据上的表现分三种情况，一眼能认。判断标准永远两句话：训练集上表现如何？没见过的数据上表现如何？</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="欠拟合过拟合对比图">
+        <text x="500" y="26" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">三种病情，一张图看懂</text>
+
+        <!-- 欠拟合 -->
+        <g>
+          <rect x="30" y="52" width="300" height="300" rx="16" fill="rgba(56,163,255,0.05)" stroke="#38a3ff" stroke-width="1.6"/>
+          <text x="180" y="80" text-anchor="middle" font-size="14.5" font-weight="800" fill="#93c5fd">① 欠拟合（学得不够）</text>
+          <line x1="55" y1="310" x2="305" y2="110" stroke="#f5a623" stroke-width="3" stroke-linecap="round"/>
+          <g fill="#f5576c">
+            <circle cx="90" cy="280" r="7"/><circle cx="130" cy="230" r="7"/><circle cx="170" cy="260" r="7"/>
+            <circle cx="210" cy="180" r="7"/><circle cx="250" cy="190" r="7"/><circle cx="280" cy="130" r="7"/>
+            <circle cx="120" cy="150" r="7"/><circle cx="200" cy="250" r="7"/><circle cx="160" cy="200" r="7"/>
+          </g>
+          <text x="180" y="336" text-anchor="middle" font-size="12.5" fill="#6d7d99">训练误差高 + 验证误差也高</text>
+          <text x="180" y="356" text-anchor="middle" font-size="12.5" fill="#6d7d99">药方：加大模型 / 多训练 / 去正则</text>
+        </g>
+
+        <!-- 刚好 -->
+        <g>
+          <rect x="350" y="52" width="300" height="300" rx="16" fill="rgba(0,212,170,0.07)" stroke="#00d4aa" stroke-width="1.8"/>
+          <text x="500" y="80" text-anchor="middle" font-size="14.5" font-weight="800" fill="#5eead4">② 刚好（泛化良好）✓</text>
+          <path d="M 375 300 Q 420 250 460 240 Q 500 230 540 190 Q 580 150 630 100" fill="none" stroke="#00d4aa" stroke-width="3" stroke-linecap="round"/>
+          <g fill="#f5576c">
+            <circle cx="380" cy="290" r="7"/><circle cx="420" cy="245" r="7"/><circle cx="455" cy="248" r="7"/>
+            <circle cx="500" cy="222" r="7"/><circle cx="540" cy="196" r="7"/><circle cx="580" cy="158" r="7"/>
+            <circle cx="615" cy="112" r="7"/><circle cx="435" cy="210" r="7"/><circle cx="565" cy="130" r="7"/>
+          </g>
+          <text x="500" y="336" text-anchor="middle" font-size="12.5" fill="#6d7d99">训练误差低 + 验证误差也低</text>
+          <text x="500" y="356" text-anchor="middle" font-size="12.5" fill="#6d7d99">目标状态：规律学到，噪音没背</text>
+        </g>
+
+        <!-- 过拟合 -->
+        <g>
+          <rect x="670" y="52" width="300" height="300" rx="16" fill="rgba(245,87,108,0.05)" stroke="#f5576c" stroke-width="1.6"/>
+          <text x="820" y="80" text-anchor="middle" font-size="14.5" font-weight="800" fill="#fda4af">③ 过拟合（背答案）</text>
+          <path d="M 695 300 Q 720 250 735 265 T 770 230 T 800 250 T 830 200 T 855 220 T 885 180 T 930 120" fill="none" stroke="#f5576c" stroke-width="2.6" stroke-linecap="round"/>
+          <g fill="#f5576c">
+            <circle cx="700" cy="290" r="7"/><circle cx="730" cy="258" r="7"/><circle cx="765" cy="238" r="7"/>
+            <circle cx="800" cy="243" r="7"/><circle cx="832" cy="210" r="7"/><circle cx="860" cy="215" r="7"/>
+            <circle cx="888" cy="182" r="7"/><circle cx="918" cy="128" r="7"/><circle cx="775" cy="200" r="7"/>
+          </g>
+          <text x="820" y="336" text-anchor="middle" font-size="12.5" fill="#6d7d99">训练误差极低 + 验证误差高</text>
+          <text x="820" y="356" text-anchor="middle" font-size="12.5" fill="#6d7d99">药方：加正则 / 加数据 / 早停</text>
+        </g>
+      </svg>
+      <div class="cap"><b>图 4-1 · 三种病情。</b>批判性思维的关键动作：永远对照"训练集表现"和"没见过的数据表现"两个证据。①两者都差 = 欠拟合；②都好 = 健康；③训练极好但没见过的好差 = 过拟合（把训练集的噪声也背下来了）。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>过拟合的本质：</strong>模型把"训练数据的细节"当成了"普遍规律"。就像学生背下了练习题答案，换套题就不会。</li>
+      <li><strong>为什么会过拟合：</strong>模型容量（参数量）太大、数据太少、训练太久（训练轮数过多）。三者是"背答案"的温床。</li>
+      <li><strong>一个判断诀窍：</strong>看训练误差和验证误差的"剪刀差"——训练一直降、验证开始回升的瞬间，就是过拟合开始的时候。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 4.2 偏差方差 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">4.2</span>体检第二课：偏差与方差的"靶心理论"</h2>
+    <p class="sec-desc">误差可以拆成两笔账：偏差（打偏了多远）和方差（打得有多散）。四象限一画，病情定位精确到格。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="偏差方差靶心图">
+        <text x="500" y="26" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">靶心图：偏差 = 打偏，方差 = 打散</text>
+
+        <!-- 坐标轴标签 -->
+        <text x="60" y="210" font-size="12.5" fill="#6d7d99" transform="rotate(-90 60 210)">高方差（打得散）↑</text>
+        <text x="510" y="445" text-anchor="middle" font-size="12.5" fill="#6d7d99">→ 高偏差（打得偏）</text>
+
+        <!-- 象限1 低偏低差 -->
+        <g>
+          <rect x="90" y="60" width="230" height="150" rx="14" fill="rgba(0,212,170,0.10)" stroke="#00d4aa" stroke-width="1.8"/>
+          <circle cx="205" cy="135" r="42" fill="none" stroke="#2e4068" stroke-width="1.4"/>
+          <circle cx="205" cy="135" r="4" fill="#00d4aa"/>
+          <g fill="#4ade80">
+            <circle cx="201" cy="130" r="5"/><circle cx="210" cy="139" r="5"/><circle cx="198" cy="141" r="5"/><circle cx="209" cy="128" r="5"/><circle cx="203" cy="136" r="5"/>
+          </g>
+          <text x="205" y="232" text-anchor="middle" font-size="13.5" font-weight="800" fill="#5eead4">低偏差 + 低方差</text>
+          <text x="205" y="252" text-anchor="middle" font-size="11.5" fill="#6d7d99">又准又稳 —— 理想模型</text>
+        </g>
+
+        <!-- 象限2 低偏高差 -->
+        <g>
+          <rect x="340" y="60" width="230" height="150" rx="14" fill="rgba(245,166,35,0.08)" stroke="#f5a623" stroke-width="1.6"/>
+          <circle cx="455" cy="135" r="42" fill="none" stroke="#2e4068" stroke-width="1.4"/>
+          <circle cx="455" cy="135" r="4" fill="#00d4aa"/>
+          <g fill="#fcd34d">
+            <circle cx="430" cy="115" r="5"/><circle cx="478" cy="150" r="5"/><circle cx="470" cy="112" r="5"/><circle cx="440" cy="158" r="5"/><circle cx="458" cy="100" r="5"/><circle cx="433" cy="152" r="5"/><circle cx="480" cy="130" r="5"/>
+          </g>
+          <text x="455" y="232" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fcd34d">低偏差 + 高方差</text>
+          <text x="455" y="252" text-anchor="middle" font-size="11.5" fill="#6d7d99">平均还行但忽好忽坏 = 过拟合</text>
+        </g>
+
+        <!-- 象限3 高偏低差 -->
+        <g>
+          <rect x="90" y="230" width="230" height="150" rx="14" fill="rgba(56,163,255,0.08)" stroke="#38a3ff" stroke-width="1.6"/>
+          <circle cx="205" cy="305" r="42" fill="none" stroke="#2e4068" stroke-width="1.4"/>
+          <circle cx="168" cy="268" r="4" fill="#00d4aa"/>
+          <g fill="#93c5fd">
+            <circle cx="164" cy="263" r="5"/><circle cx="172" cy="272" r="5"/><circle cx="166" cy="274" r="5"/><circle cx="171" cy="261" r="5"/><circle cx="168" cy="269" r="5"/>
+          </g>
+          <text x="205" y="402" text-anchor="middle" font-size="13.5" font-weight="800" fill="#93c5fd">高偏差 + 低方差</text>
+          <text x="205" y="422" text-anchor="middle" font-size="11.5" fill="#6d7d99">稳定但整体跑偏 = 欠拟合</text>
+        </g>
+
+        <!-- 象限4 高偏高差 -->
+        <g>
+          <rect x="340" y="230" width="230" height="150" rx="14" fill="rgba(245,87,108,0.08)" stroke="#f5576c" stroke-width="1.6"/>
+          <circle cx="455" cy="305" r="42" fill="none" stroke="#2e4068" stroke-width="1.4"/>
+          <circle cx="415" cy="270" r="4" fill="#00d4aa"/>
+          <g fill="#fda4af">
+            <circle cx="390" cy="250" r="5"/><circle cx="440" cy="290" r="5"/><circle cx="445" cy="250" r="5"/><circle cx="395" cy="295" r="5"/><circle cx="428" cy="240" r="5"/><circle cx="405" cy="286" r="5"/><circle cx="438" cy="268" r="5"/>
+          </g>
+          <text x="455" y="402" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fda4af">高偏差 + 高方差</text>
+          <text x="455" y="422" text-anchor="middle" font-size="11.5" fill="#6d7d99">又偏又散 —— 最差，从头查起</text>
+        </g>
+
+        <!-- 右侧讲解 -->
+        <g>
+          <rect x="600" y="60" width="360" height="320" rx="16" fill="rgba(255,255,255,0.03)" stroke="#223153" stroke-width="1.4"/>
+          <text x="780" y="92" text-anchor="middle" font-size="14.5" font-weight="800" fill="#e8eef9">诊断与药方</text>
+          <rect x="625" y="112" width="310" height="70" rx="12" fill="rgba(56,163,255,0.08)" stroke="#38a3ff" stroke-width="1.3"/>
+          <text x="780" y="140" text-anchor="middle" font-size="13" font-weight="800" fill="#93c5fd">偏差高（欠拟合）怎么办</text>
+          <text x="780" y="166" text-anchor="middle" font-size="12" fill="#a9b6cd">模型太简单 → 加大容量 / 更多特征 / 训练更久</text>
+          <rect x="625" y="196" width="310" height="70" rx="12" fill="rgba(245,166,35,0.08)" stroke="#f5a623" stroke-width="1.3"/>
+          <text x="780" y="224" text-anchor="middle" font-size="13" font-weight="800" fill="#fcd34d">方差高（过拟合）怎么办</text>
+          <text x="780" y="250" text-anchor="middle" font-size="12" fill="#a9b6cd">模型太灵活 → 加正则 / 加数据 / 早停 / 集成</text>
+          <rect x="625" y="280" width="310" height="80" rx="12" fill="rgba(0,212,170,0.07)" stroke="#00d4aa" stroke-width="1.3"/>
+          <text x="780" y="308" text-anchor="middle" font-size="13" font-weight="800" fill="#5eead4">核心权衡：模型容量</text>
+          <text x="780" y="334" text-anchor="middle" font-size="12" fill="#a9b6cd">太小 → 欠拟合（偏差）；太大 → 过拟合（方差）</text>
+          <text x="780" y="354" text-anchor="middle" font-size="12" fill="#a9b6cd">目标：在中间找到"刚好"的点</text>
+        </g>
+      </svg>
+      <div class="cap"><b>图 4-2 · 靶心图。</b>把误差拆成两笔：偏差 = 假设本身太弱（打偏），方差 = 对数据太敏感（打散）。批判性思维的"归因"动作就在这里：先定位象限，再开药，而不是瞎调参数。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>模型复杂度与误差的 U 形关系：</strong>横轴是模型容量，纵轴是误差——验证误差先降后升。过拟合 = 越过谷底之后的那段上升。</li>
+      <li><strong>正则化是"防背答案"药：</strong>L2 惩罚大权重、Dropout 随机关神经元、早停看验证集——都是故意给模型"添麻烦"，逼它学普遍规律而非背细节。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 4.3 三集合 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">4.3</span>证据链：训练 / 验证 / 测试三集合</h2>
+    <p class="sec-desc">批判性思维对"证据"极严格：成绩必须在"从没见过的卷子"上考。数据要切成三份，各有各的用途，绝不能混。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="数据集划分与数据泄露警示图">
+        <text x="500" y="26" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">一份数据，三份用途：背课文 / 小测验 / 期末考试</text>
+
+        <!-- 原始数据条 -->
+        <rect x="120" y="70" width="760" height="56" rx="12" fill="rgba(255,255,255,0.05)" stroke="#223153" stroke-width="1.6"/>
+        <text x="500" y="102" text-anchor="middle" font-size="13.5" fill="#a9b6cd">全部样本（比如 10000 张图）—— 先随机打乱，再按比例切三份</text>
+
+        <!-- 三块 -->
+        <g>
+          <rect x="120" y="150" width="450" height="90" rx="14" fill="rgba(56,163,255,0.12)" stroke="#38a3ff" stroke-width="2"/>
+          <text x="345" y="186" text-anchor="middle" font-size="15" font-weight="800" fill="#93c5fd">训练集 Train（约 70%）</text>
+          <text x="345" y="212" text-anchor="middle" font-size="12" fill="#a9b6cd">背课文的卷子：模型在这里反复学习、更新参数</text>
+
+          <rect x="585" y="150" width="200" height="90" rx="14" fill="rgba(245,166,35,0.12)" stroke="#f5a623" stroke-width="2"/>
+          <text x="685" y="186" text-anchor="middle" font-size="15" font-weight="800" fill="#fcd34d">验证集 Val（约 15%）</text>
+          <text x="685" y="212" text-anchor="middle" font-size="12" fill="#a9b6cd">小测验：调超参数、选模型、早停</text>
+
+          <rect x="800" y="150" width="80" height="90" rx="14" fill="rgba(245,87,108,0.12)" stroke="#f5576c" stroke-width="2"/>
+          <text x="840" y="178" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fda4af">测试集</text>
+          <text x="840" y="200" text-anchor="middle" font-size="12" fill="#a9b6cd">期末考试</text>
+          <text x="840" y="222" text-anchor="middle" font-size="10.5" fill="#6d7d99">约15%</text>
+        </g>
+
+        <!-- 角色标注 -->
+        <g font-size="12.5">
+          <text x="345" y="266" text-anchor="middle" fill="#6d7d99">多次使用 · 反复看</text>
+          <text x="685" y="266" text-anchor="middle" fill="#6d7d99">多次使用 · 不能进训练</text>
+          <text x="840" y="266" text-anchor="middle" fill="#fda4af" font-weight="700">只用一次！</text>
+        </g>
+
+        <!-- 数据泄露 -->
+        <g>
+          <rect x="120" y="290" width="760" height="84" rx="14" fill="rgba(245,87,108,0.08)" stroke="#f5576c" stroke-width="2"/>
+          <text x="500" y="320" text-anchor="middle" font-size="14.5" font-weight="800" fill="#fda4af">⚠ 数据泄露 = 最阴险的作弊</text>
+          <text x="500" y="346" text-anchor="middle" font-size="12.5" fill="#a9b6cd">验证/测试集的信息（哪怕一丁点）混进了训练过程：归一化参数用了全量、调参看了测试分数、</text>
+          <text x="500" y="366" text-anchor="middle" font-size="12.5" fill="#a9b6cd">或测试样本恰好出现在训练集 —— 分数虚高，上线就现原形。批判性思维第一问：这成绩是怎么来的？</text>
+        </g>
+      </svg>
+      <div class="cap"><b>图 4-3 · 证据链管理。</b>训练集是"课本"，验证集是"小测验"（调参专用），测试集是"期末考"（一生只考一次）。任何一次"看了测试集再调参"，都是学术意义上的作弊——哪怕你不小心。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>为什么验证集不能当测试集用：</strong>你拿验证集调了 100 次参，模型已经"见过"它了，分数必然虚高——验证集被"用脏"了。</li>
+      <li><strong>常见泄露源头：</strong>数据增强后未分离、清洗时用了全量统计量、爬虫数据与测试集同源、时序数据按时间切而不是随机切（防止"未来泄露过去"）。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 4.4 诊断流程 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">4.4</span>诊断决策树：一套"医疗手册"流程</h2>
+    <p class="sec-desc">把前三节串成一张决策树。以后模型出了问题，照着走一遍，5 分钟定位，不再瞎猜。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="模型诊断决策树">
+        <defs>
+          <marker id="dt1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#7f93b8"/>
+          </marker>
+        </defs>
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">模型体检决策树：只问三个问题</text>
+
+        <!-- 起点 -->
+        <rect x="400" y="50" width="200" height="52" rx="26" fill="rgba(255,255,255,0.06)" stroke="#7f93b8" stroke-width="1.8"/>
+        <text x="500" y="80" text-anchor="middle" font-size="14.5" font-weight="800" fill="#e8eef9">模型上线前体检</text>
+
+        <!-- 问题1 -->
+        <g>
+          <rect x="380" y="140" width="240" height="56" rx="14" fill="rgba(56,163,255,0.12)" stroke="#38a3ff" stroke-width="2"/>
+          <text x="500" y="166" text-anchor="middle" font-size="14.5" font-weight="800" fill="#93c5fd">Q1 训练损失高吗？</text>
+          <text x="500" y="186" text-anchor="middle" font-size="11.5" fill="#9aa7bd">（学习能力够不够）</text>
+          <line x1="500" y1="102" x2="500" y2="136" stroke="#7f93b8" stroke-width="2" marker-end="url(#dt1)"/>
+        </g>
+
+        <!-- 分支：训练损失高 -->
+        <g>
+          <line x1="380" y1="168" x2="180" y2="240" stroke="#38a3ff" stroke-width="2" marker-end="url(#dt1)"/>
+          <text x="240" y="200" font-size="12" fill="#38a3ff" font-weight="700">是 →</text>
+          <rect x="40" y="248" width="280" height="120" rx="14" fill="rgba(56,163,255,0.10)" stroke="#38a3ff" stroke-width="1.8"/>
+          <text x="180" y="278" text-anchor="middle" font-size="14" font-weight="800" fill="#93c5fd">诊断：欠拟合 / 优化困难</text>
+          <text x="180" y="306" text-anchor="middle" font-size="12" fill="#a9b6cd">药方（按优先级）：</text>
+          <text x="180" y="328" text-anchor="middle" font-size="12" fill="#a9b6cd">① 换更大/更深的模型 ② 多训练几轮</text>
+          <text x="180" y="348" text-anchor="middle" font-size="12" fill="#a9b6cd">③ 降正则 ④ 查数据/标签有没有错</text>
+          <line x1="320" y1="308" x2="800" y2="308" stroke="#7f93b8" stroke-width="1.6" stroke-dasharray="6 5"/>
+        </g>
+
+        <!-- 问题2 -->
+        <g>
+          <line x1="620" y1="168" x2="800" y2="240" stroke="#00d4aa" stroke-width="2" marker-end="url(#dt1)"/>
+          <text x="740" y="200" font-size="12" fill="#00d4aa" font-weight="700">否 →</text>
+          <rect x="650" y="248" width="310" height="56" rx="14" fill="rgba(0,212,170,0.12)" stroke="#00d4aa" stroke-width="2"/>
+          <text x="805" y="274" text-anchor="middle" font-size="14.5" font-weight="800" fill="#5eead4">Q2 验证损失高吗？</text>
+          <text x="805" y="294" text-anchor="middle" font-size="11.5" fill="#9aa7bd">（泛化能力够不够）</text>
+        </g>
+
+        <!-- 分支2 -->
+        <g>
+          <line x1="650" y1="276" x2="180" y2="420" stroke="#f5a623" stroke-width="2" marker-end="url(#dt1)"/>
+          <text x="380" y="360" font-size="12" fill="#f5a623" font-weight="700">是 → 过拟合嫌疑</text>
+          <rect x="40" y="428" width="280" height="110" rx="14" fill="rgba(245,166,35,0.10)" stroke="#f5a623" stroke-width="1.8"/>
+          <text x="180" y="458" text-anchor="middle" font-size="14" font-weight="800" fill="#fcd34d">诊断：过拟合</text>
+          <text x="180" y="486" text-anchor="middle" font-size="12" fill="#a9b6cd">药方：① 加正则（Dropout/L2）</text>
+          <text x="180" y="508" text-anchor="middle" font-size="12" fill="#a9b6cd">② 加数据/数据增强 ③ 早停 ④ 减容量</text>
+          <line x1="320" y1="483" x2="800" y2="483" stroke="#7f93b8" stroke-width="1.6" stroke-dasharray="6 5"/>
+        </g>
+
+        <!-- 问题3 -->
+        <g>
+          <line x1="960" y1="276" x2="960" y2="396" stroke="#00d4aa" stroke-width="2" marker-end="url(#dt1)"/>
+          <text x="982" y="340" font-size="12" fill="#00d4aa" font-weight="700">否 →</text>
+          <rect x="810" y="404" width="170" height="56" rx="14" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="2"/>
+          <text x="895" y="430" text-anchor="middle" font-size="13.5" font-weight="800" fill="#c4b5fd">Q3 验证≈测试？</text>
+          <text x="895" y="450" text-anchor="middle" font-size="11" fill="#9aa7bd">（分数可信吗）</text>
+        </g>
+
+        <!-- 终局 -->
+        <g>
+          <path d="M 806 432 Q 720 480 606 516" fill="none" stroke="#00d4aa" stroke-width="2" marker-end="url(#dt1)"/>
+          <text x="790" y="478" font-size="12" fill="#00d4aa" font-weight="700">是 →</text>
+          <rect x="380" y="494" width="220" height="52" rx="26" fill="rgba(0,212,170,0.16)" stroke="#00d4aa" stroke-width="2.2"/>
+          <text x="490" y="526" text-anchor="middle" font-size="14.5" font-weight="800" fill="#5eead4">✅ 健康，可以部署</text>
+
+          <line x1="960" y1="432" x2="960" y2="470" stroke="#f5576c" stroke-width="2" marker-end="url(#dt1)"/>
+          <rect x="820" y="474" width="170" height="70" rx="14" fill="rgba(245,87,108,0.10)" stroke="#f5576c" stroke-width="1.8"/>
+          <text x="905" y="500" text-anchor="middle" font-size="13" font-weight="800" fill="#fda4af">⚠ 检查数据泄露</text>
+          <text x="905" y="522" text-anchor="middle" font-size="11.5" fill="#a9b6cd">或分布漂移（第 7 章）</text>
+        </g>
+      </svg>
+      <div class="cap"><b>图 4-4 · 体检决策树。</b>三个问题锁定病情：训练高 → 欠拟合；训练低验证高 → 过拟合；都低但测试对不上 → 数据泄露。这套流程就是批判性思维在工程里的落地：先问问题，再找证据，最后才开药。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>别把药开反：</strong>欠拟合吃"更大模型"，过拟合吃"更强正则"——反着吃会雪上加霜。先定位，再动手。</li>
+      <li><strong>批判性思维与"消融实验"：</strong>科学地验证"这个技巧到底有没有用"——关掉它重训一次，对比分数。这是研究者最常用的批判性工具。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 视频 ============ -->
+  <section class="section">
+    <h2><span class="sec-no alt">▶</span>配合视频：过拟合与泛化</h2>
+    <p class="sec-desc">这部动画教程用直观的画面演示"背答案"与"学规律"的区别，看完对图 4-1 的印象会深一倍。</p>
+    <div class="video-wrap">
+      <div class="ratio">
+        <iframe src="//player.bilibili.com/player.html?bvid=BV1gEYVzWEN9&page=1&high_quality=1&danmaku=0" scrolling="no" frameborder="no" allowfullscreen="true" title="深度学习入门动画教程"></iframe>
+      </div>
+      <div class="video-cap">
+        <span class="v-title">🎬 全网最通俗的深度学习入门（动画讲解）—— 其中"过拟合"部分与本章完全对应</span>
+        <a class="v-link" href="https://www.bilibili.com/video/BV1gEYVzWEN9/" target="_blank" rel="noopener">在 B 站打开 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 总结 ============ -->
+  <section class="section">
+    <h2><span class="sec-no alt3">★</span>本章小结</h2>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><div><b>三病情</b><span>欠拟合（都差）/ 刚好（都好）/ 过拟合（训练好验证差）。看剪刀差判断过拟合起点。</span></div></div>
+      <div class="step"><span class="n">2</span><div><b>靶心定位</b><span>偏差 = 打偏（欠拟合），方差 = 打散（过拟合）。先归因象限，再开药方。</span></div></div>
+      <div class="step"><span class="n">3</span><div><b>管好证据</b><span>训练 / 验证 / 测试三集合各司其职；测试集只考一次；严防数据泄露。</span></div></div>
+      <div class="step"><span class="n">4</span><div><b>走决策树</b><span>三个问题 → 五种结局。用消融实验验证每一个"技巧"是否真的有用。</span></div></div>
+    </div>
+  </section>
+
+  <div class="pager">
+    <a href="chapter3.html"><div class="dir">← 上一章</div><div class="t">③ 系统思维：训练 = 一个巨大的反馈回路</div></a>
+    <a class="next" href="chapter5.html"><div class="dir">下一章 →</div><div class="t">⑤ 决策科学：超参数与实验决策</div></a>
+  </div>
+
+</main>
+
+<footer class="site">
+  <div>学科地图 × 深度学习 · 第 4 章 批判性思维</div>
+</footer>
+
+<button id="toTop" title="回到顶部">↑</button>
+<script src="js/main.js"></script>
+</body>
+</html>

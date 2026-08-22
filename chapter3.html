@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第3章 训练 = 一个巨大的反馈回路 —— 学科地图 × 深度学习</title>
+<meta name="description" content="用系统思维（反馈回路、存量流量、杠杆点）看懂深度学习训练过程：前向传播、损失、反向传播、梯度下降、学习率。SVG 图解为主。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="topbar">
+  <a class="brand" href="index.html">
+    <span class="logo-dot">深</span>
+    学科地图 × 深度学习
+  </a>
+  <div class="chip-nav">
+    <a class="chip" href="index.html">🏠 首页</a>
+    <a class="chip" href="chapter1.html">① 地图</a>
+    <a class="chip" href="chapter2.html">② 神经元</a>
+    <a class="chip" href="chapter3.html">③ 训练回路</a>
+    <a class="chip" href="chapter4.html">④ 模型体检</a>
+    <a class="chip" href="chapter5.html">⑤ 超参数决策</a>
+    <a class="chip" href="chapter6.html">⑥ 复杂涌现</a>
+    <a class="chip" href="chapter7.html">⑦ 工程落地</a>
+    <a class="chip" href="chapter8.html">⑧ 工具箱</a>
+  </div>
+</nav>
+<div class="read-progress"></div>
+
+<main class="container">
+
+  <header class="ch-hero">
+    <div class="crumb"><a href="index.html">首页</a> / 第 3 章</div>
+    <h1>🔄 训练 = 一个巨大的反馈回路</h1>
+    <div class="meta">
+      <span class="pill">学科透镜：系统思维（反馈回路 / 存量流量 / 杠杆点）</span>
+      <span class="pill">难度：★★★☆☆</span>
+      <span class="pill">本章 5 图 + 1 视频</span>
+    </div>
+    <p class="lead">第 2 章讲了神经元"怎么算"，本章讲它"怎么学会算"。系统思维看训练，只有一句话：<b>训练是一个自我修正的反馈回路</b>——模型预测 → 对照答案算错多少（损失）→ 把错误反向传回每个旋钮（梯度）→ 拧旋钮 → 再预测……《系统之美》里所有的概念：存量、流量、反馈、延迟、杠杆点，在这一个回路里全部登场。看懂这张回路图，你就理解了 80% 的深度学习。</p>
+  </header>
+
+  <div class="mind">
+    <div class="icon">♻️</div>
+    <div>
+      <h4>本学科心法：不要拆碎，要看结构</h4>
+      <p>系统思维第一课：单个零件再明白，也解释不了系统行为。训练的本质不在任何一步里，而在"循环"本身——错误的信号如何转一圈回来修正自己。</p>
+    </div>
+  </div>
+
+  <!-- ============ 3.1 训练闭环 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">3.1</span>训练的闭环：一圈 = 一个 step</h2>
+    <p class="sec-desc">整个训练过程就是一个回路，转一圈处理一批数据，转几万圈，模型就学会了。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="训练反馈闭环图">
+        <defs>
+          <marker id="loop1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#38a3ff"/>
+          </marker>
+          <marker id="loop2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#f5a623"/>
+          </marker>
+          <marker id="loop3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#00d4aa"/>
+          </marker>
+        </defs>
+
+        <text x="500" y="30" text-anchor="middle" font-size="19" font-weight="800" fill="#e8eef9">训练回路：每转一圈，模型就好一点点</text>
+
+        <!-- 中心：参数 -->
+        <g>
+          <circle cx="500" cy="280" r="74" fill="rgba(0,212,170,0.14)" stroke="#00d4aa" stroke-width="2.6"/>
+          <text x="500" y="272" text-anchor="middle" font-size="16" font-weight="900" fill="#5eead4">参数 θ</text>
+          <text x="500" y="296" text-anchor="middle" font-size="11.5" fill="#9aa7bd">所有旋钮 w、b</text>
+          <text x="500" y="314" text-anchor="middle" font-size="11.5" fill="#9aa7bd">模型的"存量"</text>
+        </g>
+
+        <!-- 四个角节点 -->
+        <g>
+          <rect x="60" y="86" width="220" height="92" rx="16" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="2"/>
+          <text x="170" y="124" text-anchor="middle" font-size="15.5" font-weight="800" fill="#c4b5fd">① 喂一批数据</text>
+          <text x="170" y="150" text-anchor="middle" font-size="12" fill="#9aa7bd">图片 / 文字 / 特征</text>
+
+          <rect x="720" y="86" width="220" height="92" rx="16" fill="rgba(56,163,255,0.12)" stroke="#38a3ff" stroke-width="2"/>
+          <text x="830" y="124" text-anchor="middle" font-size="15.5" font-weight="800" fill="#93c5fd">② 前向预测</text>
+          <text x="830" y="150" text-anchor="middle" font-size="12" fill="#9aa7bd">模型算出"我猜是猫"</text>
+
+          <rect x="720" y="382" width="220" height="92" rx="16" fill="rgba(245,87,108,0.12)" stroke="#f5576c" stroke-width="2"/>
+          <text x="830" y="420" text-anchor="middle" font-size="15.5" font-weight="800" fill="#fda4af">③ 算损失</text>
+          <text x="830" y="446" text-anchor="middle" font-size="12" fill="#9aa7bd">对照答案：错了多少？</text>
+
+          <rect x="60" y="382" width="220" height="92" rx="16" fill="rgba(245,166,35,0.12)" stroke="#f5a623" stroke-width="2"/>
+          <text x="170" y="420" text-anchor="middle" font-size="15.5" font-weight="800" fill="#fcd34d">④ 反向求梯度</text>
+          <text x="170" y="446" text-anchor="middle" font-size="12" fill="#9aa7bd">每个旋钮该往哪拧</text>
+        </g>
+
+        <!-- 回路箭头 -->
+        <g stroke-width="3" fill="none">
+          <path d="M 280 132 Q 500 84 716 132" stroke="#38a3ff" marker-end="url(#loop1)"/>
+          <path d="M 830 182 Q 830 330 830 378" stroke="#f5576c" marker-end="url(#loop1)"/>
+          <path d="M 720 428 Q 500 476 284 428" stroke="#f5a623" marker-end="url(#loop2)"/>
+          <path d="M 170 378 Q 170 330 170 182" stroke="#8b5cf6" marker-end="url(#loop2)"/>
+          <!-- 中心 ↔ ④ ⑤ -->
+          <!-- ④→中心：反向求梯度后，拧旋钮（更新参数） -->
+          <path d="M 240 378 Q 300 352 432 318" stroke="#00d4aa" stroke-width="3" fill="none" marker-end="url(#loop3)"/>
+          <!-- 中心→①：更新完参数，取下一批数据 -->
+          <path d="M 436 246 Q 300 232 186 186" stroke="#00d4aa" stroke-width="3" fill="none" marker-end="url(#loop3)"/>
+        </g>
+
+        <!-- 环节标注 -->
+        <text x="500" y="78" text-anchor="middle" font-size="12" fill="#38a3ff" font-weight="700">前向（正向计算）</text>
+        <text x="858" y="290" text-anchor="middle" font-size="12" fill="#f5576c" font-weight="700" transform="rotate(90 858 290)">打分</text>
+        <text x="500" y="498" text-anchor="middle" font-size="12" fill="#f5a623" font-weight="700">反向（梯度回传）</text>
+        <text x="120" y="290" text-anchor="middle" font-size="12" fill="#8b5cf6" font-weight="700" transform="rotate(-90 120 290)">拧旋钮</text>
+
+        <!-- 底部 -->
+        <rect x="300" y="512" width="400" height="26" rx="13" fill="rgba(0,212,170,0.10)" stroke="#00d4aa" stroke-width="1.2"/>
+        <text x="500" y="530" text-anchor="middle" font-size="12.5" fill="#5eead4" font-weight="700">转 1 圈 = 1 个 step · 转完所有数据 = 1 个 epoch · 转 30 个 epoch = 训练结束</text>
+      </svg>
+      <div class="cap"><b>图 3-1 · 训练闭环。</b>这是全站最重要的一张图。四个环节首尾相接：数据 → 预测 → 损失 → 梯度 → 更新参数 → 下一批数据。系统思维看它：这是一个<b>负反馈回路</b>——损失升高会驱动参数调整，把损失压回去，系统自己趋于稳定（学会）。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>回路 vs 流水线：</strong>流水线是一去不回，回路是"结果反过来影响源头"。训练是回路，所以它是动态的、自修正的。</li>
+      <li><strong>更新公式（唯一要记的公式）：</strong><code style="color:#5eead4">θ ← θ − η · ∇L</code>——新参数 = 旧参数 减去 学习率 η × 梯度。η 就是下一步迈多大。</li>
+      <li><strong>什么叫"学会了"：</strong>损失降到足够低且稳定——也就是回路转了很多圈之后，旋钮找到了"让错误很小"的组合。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 3.2 前向 vs 反向 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">3.2</span>前向与反向：回路里的两条路</h2>
+    <p class="sec-desc">回路里其实有两条方向相反的路：前向负责"算答案"，反向负责"传错误"。像一条双向高速公路。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="前向传播与反向传播对比图">
+        <defs>
+          <marker id="fw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#38a3ff"/>
+          </marker>
+          <marker id="bw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#f5a623"/>
+          </marker>
+        </defs>
+
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">一条双向高速公路</text>
+
+        <!-- 网络层 -->
+        <g>
+          <rect x="150" y="110" width="120" height="70" rx="12" fill="rgba(139,92,246,0.16)" stroke="#8b5cf6" stroke-width="1.8"/>
+          <text x="210" y="142" text-anchor="middle" font-size="13.5" font-weight="800" fill="#c4b5fd">输入 x</text>
+          <text x="210" y="163" text-anchor="middle" font-size="11" fill="#9aa7bd">像素/词向量</text>
+
+          <rect x="330" y="110" width="120" height="70" rx="12" fill="rgba(56,163,255,0.16)" stroke="#38a3ff" stroke-width="1.8"/>
+          <text x="390" y="142" text-anchor="middle" font-size="13.5" font-weight="800" fill="#93c5fd">层 1</text>
+          <text x="390" y="163" text-anchor="middle" font-size="11" fill="#9aa7bd">特征提取</text>
+
+          <rect x="510" y="110" width="120" height="70" rx="12" fill="rgba(0,212,170,0.16)" stroke="#00d4aa" stroke-width="1.8"/>
+          <text x="570" y="142" text-anchor="middle" font-size="13.5" font-weight="800" fill="#5eead4">层 2</text>
+          <text x="570" y="163" text-anchor="middle" font-size="11" fill="#9aa7bd">抽象组合</text>
+
+          <rect x="690" y="110" width="120" height="70" rx="12" fill="rgba(245,166,35,0.16)" stroke="#f5a623" stroke-width="1.8"/>
+          <text x="750" y="142" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fcd34d">预测 ŷ</text>
+          <text x="750" y="163" text-anchor="middle" font-size="11" fill="#9aa7bd">"猫 0.87"</text>
+
+          <rect x="860" y="110" width="110" height="70" rx="12" fill="rgba(245,87,108,0.16)" stroke="#f5576c" stroke-width="1.8"/>
+          <text x="915" y="142" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fda4af">损失 L</text>
+          <text x="915" y="163" text-anchor="middle" font-size="11" fill="#9aa7bd">错多少</text>
+        </g>
+
+        <!-- 前向箭头 -->
+        <g stroke="#38a3ff" stroke-width="3.4" marker-end="url(#fw)">
+          <line x1="270" y1="145" x2="326" y2="145"/>
+          <line x1="450" y1="145" x2="506" y2="145"/>
+          <line x1="630" y1="145" x2="686" y2="145"/>
+          <line x1="810" y1="145" x2="856" y2="145"/>
+        </g>
+        <text x="500" y="100" text-anchor="middle" font-size="14" font-weight="800" fill="#38a3ff">前向：从左往右，算答案（蓝色）</text>
+        <text x="500" y="208" text-anchor="middle" font-size="12" fill="#6d7d99">每过一层：数字变形一次（乘加 + 拐弯），最后得到预测</text>
+
+        <!-- 反向箭头 -->
+        <g stroke="#f5a623" stroke-width="3.4" marker-end="url(#bw)">
+          <line x1="860" y1="250" x2="810" y2="250"/>
+          <line x1="690" y1="250" x2="630" y2="250"/>
+          <line x1="510" y1="250" x2="450" y2="250"/>
+          <line x1="330" y1="250" x2="270" y2="250"/>
+        </g>
+        <text x="500" y="286" text-anchor="middle" font-size="14" font-weight="800" fill="#f5a623">反向：从右往左，传错误（橙色）</text>
+        <text x="500" y="308" text-anchor="middle" font-size="12" fill="#6d7d99">每一层把"该负多少责任"沿路传回去——工具是链式法则（微积分）</text>
+
+        <!-- 底部公式 -->
+        <rect x="120" y="336" width="340" height="56" rx="12" fill="rgba(56,163,255,0.07)" stroke="#38a3ff" stroke-width="1.4"/>
+        <text x="290" y="362" text-anchor="middle" font-size="13.5" fill="#93c5fd" font-family="'Cascadia Code',Consolas,monospace">前向：ŷ = f₃( f₂( f₁(x) ) )</text>
+        <text x="290" y="382" text-anchor="middle" font-size="11.5" fill="#6d7d99">嵌套函数 · 从 x 推出 ŷ</text>
+
+        <rect x="540" y="336" width="340" height="56" rx="12" fill="rgba(245,166,35,0.07)" stroke="#f5a623" stroke-width="1.4"/>
+        <text x="710" y="362" text-anchor="middle" font-size="13.5" fill="#fcd34d" font-family="'Cascadia Code',Consolas,monospace">反向：∂L/∂w = ∂L/∂ŷ · ∂ŷ/∂w</text>
+        <text x="710" y="382" text-anchor="middle" font-size="11.5" fill="#6d7d99">链式法则 · 从 L 推回每个 w</text>
+      </svg>
+      <div class="cap"><b>图 3-2 · 双向高速公路。</b>前向是"从左到右算答案"，反向是"从右到左算责任"。反向传播（Backpropagation）是深度学习的发动机：它让几百万个旋钮都知道"自己该往哪边拧一点"。你不需要会算链式法则，只要知道"每一层都会收到一份'错误责任单'"。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>反向传播 = 高效的"责任分配"：</strong>没有它，就得一个个旋钮试（天文数字）。有了它，一次反向就把所有旋钮的梯度全算出来。</li>
+      <li><strong>深度学习框架替你算：</strong>PyTorch 里的 <code style="color:#5eead4">loss.backward()</code> 一行，就是整条反向高速公路。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 3.3 梯度下降 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">3.3</span>梯度下降：在损失地形上"下山"</h2>
+    <p class="sec-desc">把"损失"当成一座山的高度：参数不同，损失不同。训练 = 站在山上，永远朝"最陡的下坡方向"迈一步，直到走到山谷。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="梯度下降损失地形图">
+        <defs>
+          <marker id="gd1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#38a3ff"/>
+          </marker>
+        </defs>
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">损失地形图（等高线俯视）</text>
+
+        <!-- 地形 -->
+        <g>
+          <ellipse cx="640" cy="280" rx="200" ry="130" fill="none" stroke="#223153" stroke-width="1.4"/>
+          <ellipse cx="640" cy="280" rx="150" ry="95" fill="none" stroke="#223153" stroke-width="1.4"/>
+          <ellipse cx="640" cy="280" rx="100" ry="60" fill="none" stroke="#223153" stroke-width="1.4"/>
+          <ellipse cx="640" cy="280" rx="52" ry="30" fill="rgba(0,212,170,0.10)" stroke="#00d4aa" stroke-width="1.8"/>
+          <text x="640" y="284" text-anchor="middle" font-size="11.5" fill="#5eead4" font-weight="700">最低点</text>
+          <text x="790" y="160" font-size="11.5" fill="#6d7d99">越靠外 = 损失越高</text>
+        </g>
+
+        <!-- 下山路径 -->
+        <g fill="none" stroke="#f5a623" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="300,150 400,180 470,220 520,230 560,250 590,258 612,266"/>
+        </g>
+        <g fill="#f5a623">
+          <circle cx="300" cy="150" r="8"/>
+          <circle cx="400" cy="180" r="6"/>
+          <circle cx="470" cy="220" r="6"/>
+          <circle cx="520" cy="230" r="6"/>
+          <circle cx="560" cy="250" r="6"/>
+          <circle cx="612" cy="266" r="6"/>
+        </g>
+        <text x="300" y="130" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fcd34d">起点：随机初始化</text>
+        <text x="660" y="220" font-size="12" fill="#f5a623">每一步都朝"最陡下坡"走</text>
+        <text x="660" y="240" font-size="12" fill="#6d7d99">方向 = 梯度（反方向）</text>
+        <text x="660" y="258" font-size="12" fill="#6d7d99">步长 = 学习率 η</text>
+
+        <!-- 箭头说明 -->
+        <line x1="150" y1="420" x2="150" y2="380" stroke="#f5a623" stroke-width="2.4" marker-end="url(#gd1)"/>
+        <text x="180" y="408" font-size="12" fill="#a9b6cd">梯度方向（上山）</text>
+        <text x="180" y="428" font-size="12" fill="#5eead4">我们走反方向（下山）</text>
+
+        <!-- 右侧要点 -->
+        <g>
+          <rect x="60" y="60" width="200" height="250" rx="14" fill="rgba(0,212,170,0.06)" stroke="#00d4aa" stroke-width="1.4"/>
+          <text x="160" y="88" text-anchor="middle" font-size="13.5" font-weight="800" fill="#5eead4">三个关键词</text>
+          <text x="160" y="122" text-anchor="middle" font-size="12.5" fill="#a9b6cd">损失面 = 地形</text>
+          <text x="160" y="146" text-anchor="middle" font-size="12.5" fill="#a9b6cd">梯度 = 指南针</text>
+          <text x="160" y="170" text-anchor="middle" font-size="12.5" fill="#a9b6cd">学习率 = 步长</text>
+          <line x1="95" y1="192" x2="225" y2="192" stroke="#223153"/>
+          <text x="160" y="218" text-anchor="middle" font-size="12" fill="#6d7d99">下山不保证到"最低点"：</text>
+          <text x="160" y="240" text-anchor="middle" font-size="12" fill="#6d7d99">可能卡在"小坑"（局部最优）</text>
+          <text x="160" y="266" text-anchor="middle" font-size="12" fill="#6d7d99">高维里还常遇到"鞍点"</text>
+          <text x="160" y="296" text-anchor="middle" font-size="11.5" fill="#5b6b84">（第 5 章决策科学会讲怎么绕开）</text>
+        </g>
+      </svg>
+      <div class="cap"><b>图 3-3 · 下山算法。</b>梯度 = 损失上升最快的方向，那"反方向"就是下降最快的方向。每步：算梯度 → 反方向走 η 步。这就是梯度下降，深度学习的训练引擎。山里的坑坑洼洼（局部最优、鞍点）是优化困难的大头。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>为什么叫"梯度下降"而不是"降到最低"？</strong>因为我们只有"脚下"的信息（局部梯度），没有整张地图（全局信息）。这是典型的"近视爬山"——但实践中足够好用。</li>
+      <li><strong>SGD 的"随机"：</strong>一次只拿一小批（batch）数据算梯度，方向带噪声。听起来是坏事，其实是好事：噪声帮模型"抖"出局部小坑（正则化效果）。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 3.4 学习率杠杆 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">3.4</span>杠杆点：学习率 η 的三种命运</h2>
+    <p class="sec-desc">《系统之美》说：找到杠杆点，事半功倍。训练里杠杆效应最强的单点就是学习率——它决定回路每圈"修正的幅度"。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="学习率大小对比图">
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">同一个山，三种步长，三种结局</text>
+
+        <!-- 太小 -->
+        <g>
+          <rect x="30" y="56" width="300" height="290" rx="16" fill="rgba(56,163,255,0.06)" stroke="#38a3ff" stroke-width="1.6"/>
+          <text x="180" y="84" text-anchor="middle" font-size="15" font-weight="800" fill="#93c5fd">η 太小：蜗牛下山</text>
+          <ellipse cx="180" cy="230" rx="110" ry="70" fill="none" stroke="#223153" stroke-width="1.3"/>
+          <ellipse cx="180" cy="230" rx="55" ry="35" fill="rgba(0,212,170,0.10)" stroke="#00d4aa" stroke-width="1.4"/>
+          <polyline points="90,140 100,150 110,160 120,170 130,180 140,190 150,200 160,208 170,214 180,220" fill="none" stroke="#38a3ff" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="90" cy="140" r="7" fill="#38a3ff"/>
+          <text x="180" y="320" text-anchor="middle" font-size="12.5" fill="#6d7d99">走得稳，但一圈只挪一点——</text>
+          <text x="180" y="340" text-anchor="middle" font-size="12.5" fill="#6d7d99">训练慢到天荒地老</text>
+        </g>
+
+        <!-- 合适 -->
+        <g>
+          <rect x="350" y="56" width="300" height="290" rx="16" fill="rgba(0,212,170,0.08)" stroke="#00d4aa" stroke-width="1.8"/>
+          <text x="500" y="84" text-anchor="middle" font-size="15" font-weight="800" fill="#5eead4">η 合适：稳健下山</text>
+          <ellipse cx="500" cy="230" rx="110" ry="70" fill="none" stroke="#223153" stroke-width="1.3"/>
+          <ellipse cx="500" cy="230" rx="55" ry="35" fill="rgba(0,212,170,0.14)" stroke="#00d4aa" stroke-width="1.6"/>
+          <polyline points="400,140 430,180 460,205 490,220 520,228 545,232" fill="none" stroke="#00d4aa" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="400" cy="140" r="7" fill="#00d4aa"/>
+          <circle cx="545" cy="232" r="8" fill="#f5a623"/>
+          <text x="500" y="320" text-anchor="middle" font-size="12.5" fill="#6d7d99">几大步逼近谷底，</text>
+          <text x="500" y="340" text-anchor="middle" font-size="12.5" fill="#6d7d99">训练又快又稳 — 目标状态</text>
+        </g>
+
+        <!-- 太大 -->
+        <g>
+          <rect x="670" y="56" width="300" height="290" rx="16" fill="rgba(245,87,108,0.06)" stroke="#f5576c" stroke-width="1.6"/>
+          <text x="820" y="84" text-anchor="middle" font-size="15" font-weight="800" fill="#fda4af">η 太大：谷底弹跳</text>
+          <ellipse cx="820" cy="230" rx="110" ry="70" fill="none" stroke="#223153" stroke-width="1.3"/>
+          <ellipse cx="820" cy="230" rx="55" ry="35" fill="rgba(0,212,170,0.10)" stroke="#00d4aa" stroke-width="1.4"/>
+          <polyline points="730,140 860,120 790,320 880,300 800,200 870,170" fill="none" stroke="#f5576c" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="730" cy="140" r="7" fill="#f5576c"/>
+          <text x="820" y="320" text-anchor="middle" font-size="12.5" fill="#6d7d99">步子太大，越过谷底又弹回来——</text>
+          <text x="820" y="340" text-anchor="middle" font-size="12.5" fill="#6d7d99">损失震荡不降，甚至发散（NaN）</text>
+        </g>
+
+        <!-- 底部 -->
+        <text x="500" y="382" text-anchor="middle" font-size="13.5" fill="#5eead4" font-weight="700">杠杆点结论：学习率是第一优先检查的旋钮 —— 训练不动/发散了，先看 η，再查别的</text>
+      </svg>
+      <div class="cap"><b>图 3-4 · 学习率的三种命运。</b>系统思维的杠杆点在这里非常具体：η 太小 → 慢；η 合适 → 稳；η 太大 → 震荡或发散。调参第一件事：把学习率调到"损失曲线平滑下降"为止。</div>
+    </div>
+  </section>
+
+  <!-- ============ 3.5 存量流量 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">3.5</span>存量 / 流量视角：训练系统怎么"补货"</h2>
+    <p class="sec-desc">《系统之美》的另一副眼镜：把系统看成"水池（存量）"和"水管（流量）"。训练系统里什么在累积、什么在流动，一目了然。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="训练系统的存量流量图">
+        <defs>
+          <marker id="sf1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#38a3ff"/>
+          </marker>
+          <marker id="sf2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#f5a623"/>
+          </marker>
+        </defs>
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">三个"池子"：参数、数据、损失</text>
+
+        <!-- 池1 参数 -->
+        <g>
+          <rect x="40" y="70" width="280" height="150" rx="16" fill="rgba(0,212,170,0.08)" stroke="#00d4aa" stroke-width="1.8"/>
+          <text x="180" y="100" text-anchor="middle" font-size="15" font-weight="800" fill="#5eead4">存量①：参数 θ</text>
+          <text x="180" y="126" text-anchor="middle" font-size="12.5" fill="#a9b6cd">水池里的水 = 模型的"知识存量"</text>
+          <text x="180" y="150" text-anchor="middle" font-size="12.5" fill="#a9b6cd">训练 = 慢慢往池里"灌知识"</text>
+          <text x="180" y="196" text-anchor="middle" font-size="12" fill="#6d7d99">水位会波动（batch 噪声）</text>
+          <text x="180" y="216" text-anchor="middle" font-size="12" fill="#6d7d99">趋势是持续上升（学会）</text>
+        </g>
+
+        <!-- 池2 数据 -->
+        <g>
+          <rect x="360" y="70" width="280" height="150" rx="16" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.8"/>
+          <text x="500" y="100" text-anchor="middle" font-size="15" font-weight="800" fill="#c4b5fd">流量①：数据</text>
+          <text x="500" y="126" text-anchor="middle" font-size="12.5" fill="#a9b6cd">水管 = 一批批流过的样本</text>
+          <text x="500" y="150" text-anchor="middle" font-size="12.5" fill="#a9b6cd">流经模型一次 = 1 epoch</text>
+          <text x="500" y="196" text-anchor="middle" font-size="12" fill="#6d7d99">管子粗细 = 批大小 batch size</text>
+          <text x="500" y="216" text-anchor="middle" font-size="12" fill="#6d7d99">水流完一轮就再循环一轮</text>
+        </g>
+
+        <!-- 池3 损失 -->
+        <g>
+          <rect x="680" y="70" width="280" height="150" rx="16" fill="rgba(245,87,108,0.08)" stroke="#f5576c" stroke-width="1.8"/>
+          <text x="820" y="100" text-anchor="middle" font-size="15" font-weight="800" fill="#fda4af">存量②：误差（损失）</text>
+          <text x="820" y="126" text-anchor="middle" font-size="12.5" fill="#a9b6cd">池子 = 模型当前"错的总量"</text>
+          <text x="820" y="150" text-anchor="middle" font-size="12.5" fill="#a9b6cd">目标 = 把水位压到最低</text>
+          <text x="820" y="196" text-anchor="middle" font-size="12" fill="#6d7d99">训练结束看它，判断学没学会</text>
+          <text x="820" y="216" text-anchor="middle" font-size="12" fill="#6d7d99">（第 4 章：它会撒谎，要小心）</text>
+        </g>
+
+        <!-- 反馈链 -->
+        <g font-size="12.5">
+          <rect x="150" y="252" width="150" height="38" rx="10" fill="#121a2e" stroke="#f5576c" stroke-width="1.4"/>
+          <text x="225" y="276" text-anchor="middle" fill="#fda4af" font-weight="700">损失水位高</text>
+          <rect x="370" y="252" width="150" height="38" rx="10" fill="#121a2e" stroke="#f5a623" stroke-width="1.4"/>
+          <text x="445" y="276" text-anchor="middle" fill="#fcd34d" font-weight="700">梯度变大</text>
+          <rect x="590" y="252" width="150" height="38" rx="10" fill="#121a2e" stroke="#00d4aa" stroke-width="1.4"/>
+          <text x="665" y="276" text-anchor="middle" fill="#5eead4" font-weight="700">参数修正更多</text>
+          <rect x="810" y="252" width="130" height="38" rx="10" fill="#121a2e" stroke="#38a3ff" stroke-width="1.4"/>
+          <text x="875" y="276" text-anchor="middle" fill="#93c5fd" font-weight="700">损失回落 ↓</text>
+
+          <g stroke="#38a3ff" stroke-width="2.4" marker-end="url(#sf1)">
+            <line x1="304" y1="271" x2="366" y2="271"/>
+            <line x1="524" y1="271" x2="586" y2="271"/>
+            <line x1="744" y1="271" x2="806" y2="271"/>
+          </g>
+          <path d="M 875 294 Q 875 320 225 320 Q 160 320 160 294" fill="none" stroke="#00d4aa" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#sf1)"/>
+        </g>
+        <text x="500" y="352" text-anchor="middle" font-size="12.5" fill="#a9b6cd">负反馈，自稳：损失被压回去，回路一圈圈转下去 —— 这就是"学习"的动力学</text>
+
+        <!-- 杠杆点清单 -->
+        <rect x="120" y="372" width="760" height="48" rx="12" fill="rgba(245,166,35,0.07)" stroke="#f5a623" stroke-width="1.4"/>
+        <text x="500" y="402" text-anchor="middle" font-size="13.5" fill="#fcd34d" font-weight="700">按杠杆排序：数据质量（最杠杆）＞ 模型结构 ＞ 学习率 ＞ 批大小 ＞ 训练轮数（最不杠杆）</text>
+      </svg>
+      <div class="cap"><b>图 3-5 · 存量流量 + 杠杆点。</b>系统思维最后一击：先分清"哪个是池子、哪个是水管"，再问"拧哪个阀门收益最大"。答案是数据质量——喂更干净、更丰富的"水"，比换更大的模型省得多（第 4、5 章会反复印证）。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>延迟也是系统概念：</strong>训练回路有延迟——改一个超参数，损失曲线可能几小时后才响应。系统思维提醒：别急着下结论，给系统反应时间。</li>
+      <li><strong>负反馈 = 稳定：</strong>这个回路是负反馈（自纠错），所以训练通常"越转越稳"。如果你发现损失越转越高——回路坏了（通常是 η 太大或数据有问题）。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 视频 ============ -->
+  <section class="section">
+    <h2><span class="sec-no alt">▶</span>配合视频：损失函数与梯度下降动画</h2>
+    <p class="sec-desc">用动画把"地形 + 下山"再走一遍，视觉记忆比文字牢。</p>
+    <div class="video-wrap">
+      <div class="ratio">
+        <iframe src="//player.bilibili.com/player.html?bvid=BV1RL411T7mT&page=1&high_quality=1&danmaku=0" scrolling="no" frameborder="no" allowfullscreen="true" title="线性回归损失函数动画"></iframe>
+      </div>
+      <div class="video-cap">
+        <span class="v-title">🎬 《线性回归、代价函数、损失函数》动画讲解 —— 看懂"损失"到底是什么</span>
+        <a class="v-link" href="https://www.bilibili.com/video/BV1RL411T7mT/" target="_blank" rel="noopener">在 B 站打开 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 总结 ============ -->
+  <section class="section">
+    <h2><span class="sec-no alt3">★</span>本章小结</h2>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><div><b>回路</b><span>数据 → 前向 → 损失 → 反向 → 更新 → 下一批数据。负反馈自修正。</span></div></div>
+      <div class="step"><span class="n">2</span><div><b>两条路</b><span>前向算答案，反向传责任（链式法则）。框架一行 backward() 全搞定。</span></div></div>
+      <div class="step"><span class="n">3</span><div><b>下山</b><span>损失 = 地形，梯度 = 指南针，学习率 = 步长。目标：走到谷底。</span></div></div>
+      <div class="step"><span class="n">4</span><div><b>杠杆</b><span>学习率第一优先检查；数据质量是终极杠杆；注意回路延迟，别急着下结论。</span></div></div>
+    </div>
+  </section>
+
+  <div class="pager">
+    <a href="chapter2.html"><div class="dir">← 上一章</div><div class="t">② 第一性原理：神经元到底在算什么</div></a>
+    <a class="next" href="chapter4.html"><div class="dir">下一章 →</div><div class="t">④ 批判性思维：给模型做体检</div></a>
+  </div>
+
+</main>
+
+<footer class="site">
+  <div>学科地图 × 深度学习 · 第 3 章 系统思维</div>
+</footer>
+
+<button id="toTop" title="回到顶部">↑</button>
+<script src="js/main.js"></script>
+</body>
+</html>

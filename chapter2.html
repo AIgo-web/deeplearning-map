@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第2章 神经元到底在算什么 —— 学科地图 × 深度学习</title>
+<meta name="description" content="用第一性原理拆解深度学习：从基本事实出发，看懂神经元、感知机与万能逼近定理。SVG 图解为主。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="topbar">
+  <a class="brand" href="index.html">
+    <span class="logo-dot">深</span>
+    学科地图 × 深度学习
+  </a>
+  <div class="chip-nav">
+    <a class="chip" href="index.html">🏠 首页</a>
+    <a class="chip" href="chapter1.html">① 地图</a>
+    <a class="chip" href="chapter2.html">② 神经元</a>
+    <a class="chip" href="chapter3.html">③ 训练回路</a>
+    <a class="chip" href="chapter4.html">④ 模型体检</a>
+    <a class="chip" href="chapter5.html">⑤ 超参数决策</a>
+    <a class="chip" href="chapter6.html">⑥ 复杂涌现</a>
+    <a class="chip" href="chapter7.html">⑦ 工程落地</a>
+    <a class="chip" href="chapter8.html">⑧ 工具箱</a>
+  </div>
+</nav>
+<div class="read-progress"></div>
+
+<main class="container">
+
+  <header class="ch-hero">
+    <div class="crumb"><a href="index.html">首页</a> / 第 2 章</div>
+    <h1>🔬 神经元到底在算什么</h1>
+    <div class="meta">
+      <span class="pill">学科透镜：第一性原理（回到不可再分的基本事实）</span>
+      <span class="pill">难度：★★☆☆☆</span>
+      <span class="pill">本章 4 图 + 1 视频</span>
+    </div>
+    <p class="lead">"神经网络"这名字吓退了一半人——听起来像科幻。第一性原理的做法是：剥掉类比、剥掉术语、剥掉营销，问一句"最底层的事实到底是什么？"答案朴素得惊人：<b>神经网络 = 一大堆"乘法、加法、再拐个弯"的嵌套</b>。一个神经元不是大脑细胞，它就是一个会算数的小机器。本章把它的五脏六腑拆开给你看。</p>
+  </header>
+
+  <div class="mind">
+    <div class="icon">⚛️</div>
+    <div>
+      <h4>本学科心法：如果不能简单讲清楚，就是还没懂</h4>
+      <p>费曼工作法：把概念拆到"连外行都听得懂"的基本事实，再重新推起来。拆到不能再拆的那一层，就是第一性原理。</p>
+    </div>
+  </div>
+
+  <!-- ============ 2.1 剥离 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">2.1</span>先做一次"剥洋葱"：从现实问题到数字</h2>
+    <p class="sec-desc">第一性原理的第一步：把所有语言包装剥掉，看最底层在算什么。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="从现实问题剥离到数字计算的流程图">
+        <defs>
+          <marker id="p1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#38a3ff"/>
+          </marker>
+        </defs>
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">"识别猫"是怎么变成加减乘除的</text>
+
+        <g>
+          <rect x="30" y="70" width="210" height="110" rx="16" fill="rgba(245,87,108,0.10)" stroke="#f5576c" stroke-width="1.8"/>
+          <text x="135" y="108" text-anchor="middle" font-size="15" font-weight="800" fill="#fda4af">现实问题</text>
+          <text x="135" y="134" text-anchor="middle" font-size="12.5" fill="#a9b6cd">"这张图里有猫吗？"</text>
+          <text x="135" y="156" text-anchor="middle" font-size="11.5" fill="#6d7d99">语言 · 模糊 · 人类直觉</text>
+        </g>
+        <line x1="244" y1="125" x2="282" y2="125" stroke="#38a3ff" stroke-width="2.4" marker-end="url(#p1)"/>
+        <text x="263" y="110" text-anchor="middle" font-size="11" fill="#6d7d99">剥离①</text>
+
+        <g>
+          <rect x="288" y="70" width="210" height="110" rx="16" fill="rgba(56,163,255,0.10)" stroke="#38a3ff" stroke-width="1.8"/>
+          <text x="393" y="108" text-anchor="middle" font-size="15" font-weight="800" fill="#93c5fd">像素 = 数字</text>
+          <text x="393" y="134" text-anchor="middle" font-size="12.5" fill="#a9b6cd">一张 100×100 的图</text>
+          <text x="393" y="156" text-anchor="middle" font-size="11.5" fill="#6d7d99">= 10000 个 0~255 的数字</text>
+        </g>
+        <line x1="502" y1="125" x2="540" y2="125" stroke="#38a3ff" stroke-width="2.4" marker-end="url(#p1)"/>
+        <text x="521" y="110" text-anchor="middle" font-size="11" fill="#6d7d99">剥离②</text>
+
+        <g>
+          <rect x="546" y="70" width="210" height="110" rx="16" fill="rgba(0,212,170,0.10)" stroke="#00d4aa" stroke-width="1.8"/>
+          <text x="651" y="108" text-anchor="middle" font-size="15" font-weight="800" fill="#5eead4">加权求和</text>
+          <text x="651" y="134" text-anchor="middle" font-size="12.5" fill="#a9b6cd">每个数字 × 一个权重，</text>
+          <text x="651" y="156" text-anchor="middle" font-size="11.5" fill="#6d7d99">再全部加起来（+偏置）</text>
+        </g>
+        <line x1="760" y1="125" x2="798" y2="125" stroke="#38a3ff" stroke-width="2.4" marker-end="url(#p1)"/>
+        <text x="779" y="110" text-anchor="middle" font-size="11" fill="#6d7d99">剥离③</text>
+
+        <g>
+          <rect x="804" y="70" width="166" height="110" rx="16" fill="rgba(139,92,246,0.10)" stroke="#8b5cf6" stroke-width="1.8"/>
+          <text x="887" y="108" text-anchor="middle" font-size="15" font-weight="800" fill="#c4b5fd">一个概率</text>
+          <text x="887" y="134" text-anchor="middle" font-size="12.5" fill="#a9b6cd">0.87 → "是猫"</text>
+          <text x="887" y="156" text-anchor="middle" font-size="11.5" fill="#6d7d99">就一个数字</text>
+        </g>
+
+        <text x="500" y="236" text-anchor="middle" font-size="13.5" fill="#6d7d99">全程只有两类操作：<tspan fill="#00d4aa" font-weight="700">乘法</tspan>（数字×权重）和 <tspan fill="#00d4aa" font-weight="700">加法</tspan>（求和）——这就是第一性原理：底层没有魔法，只有算术</text>
+        <text x="500" y="266" text-anchor="middle" font-size="12.5" fill="#5b6b84">难点从来不是"算"，而是"权重取什么值"——这正是第 3 章"训练"要解决的事</text>
+      </svg>
+      <div class="cap"><b>图 2-1 · 剥洋葱。</b>从"猫"到"数字"到"概率"，语言包装一层层剥掉，最后只剩乘法和加法。先记住这个结论，再看神经元内部。</div>
+    </div>
+  </section>
+
+  <!-- ============ 2.2 神经元解剖 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">2.2</span>一个神经元的解剖：四步流水线</h2>
+    <p class="sec-desc">神经元 = 一台四步流水线小机器。名字再花哨（"感知机""人工神经元"），内部就这四步。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="单个神经元结构解剖图">
+        <defs>
+          <marker id="n1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#38a3ff"/>
+          </marker>
+        </defs>
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">神经元解剖：x 进来，y 出去</text>
+
+        <!-- 输入 -->
+        <g font-size="14" text-anchor="middle">
+          <circle cx="90" cy="120" r="26" fill="rgba(139,92,246,0.3)" stroke="#8b5cf6" stroke-width="2"/>
+          <text x="90" y="126" font-size="13" font-weight="800" fill="#c4b5fd">x₁</text>
+          <circle cx="90" cy="230" r="26" fill="rgba(139,92,246,0.3)" stroke="#8b5cf6" stroke-width="2"/>
+          <text x="90" y="236" font-size="13" font-weight="800" fill="#c4b5fd">x₂</text>
+          <circle cx="90" cy="340" r="26" fill="rgba(139,92,246,0.3)" stroke="#8b5cf6" stroke-width="2"/>
+          <text x="90" y="346" font-size="13" font-weight="800" fill="#c4b5fd">x₃</text>
+          <text x="90" y="398" font-size="12" fill="#6d7d99">输入数字</text>
+        </g>
+
+        <!-- 权重 -->
+        <g font-size="13" fill="#f5a623" text-anchor="middle">
+          <text x="200" y="116">× w₁</text>
+          <text x="200" y="226">× w₂</text>
+          <text x="200" y="336">× w₃</text>
+          <text x="230" y="410" font-size="11.5" fill="#6d7d99">每条线上的权重 w 是"这道题有多重要"</text>
+        </g>
+        <g stroke="#7f93b8" stroke-width="1.6">
+          <line x1="116" y1="120" x2="178" y2="120"/>
+          <line x1="116" y1="230" x2="178" y2="230"/>
+          <line x1="116" y1="340" x2="178" y2="340"/>
+          <line x1="224" y1="120" x2="300" y2="170"/>
+          <line x1="224" y1="230" x2="300" y2="230"/>
+          <line x1="224" y1="340" x2="300" y2="290"/>
+        </g>
+
+        <!-- 求和 -->
+        <g>
+          <circle cx="360" cy="230" r="52" fill="rgba(56,163,255,0.18)" stroke="#38a3ff" stroke-width="2.2"/>
+          <text x="360" y="222" text-anchor="middle" font-size="20" font-weight="900" fill="#93c5fd">Σ</text>
+          <text x="360" y="250" text-anchor="middle" font-size="12" fill="#a9b6cd">+ 偏置 b</text>
+          <text x="360" y="318" text-anchor="middle" font-size="11.5" fill="#6d7d99">步骤1：全部加权求和</text>
+        </g>
+        <line x1="412" y1="230" x2="478" y2="230" stroke="#38a3ff" stroke-width="2" marker-end="url(#n1)"/>
+        <text x="445" y="215" text-anchor="middle" font-size="11" fill="#6d7d99">z</text>
+
+        <!-- 激活 -->
+        <g>
+          <rect x="484" y="166" width="170" height="128" rx="16" fill="rgba(0,212,170,0.12)" stroke="#00d4aa" stroke-width="2.2"/>
+          <text x="569" y="205" text-anchor="middle" font-size="16" font-weight="900" fill="#5eead4">f(z) 激活</text>
+          <text x="569" y="230" text-anchor="middle" font-size="12.5" fill="#a9b6cd">"拐弯"函数</text>
+          <text x="569" y="252" text-anchor="middle" font-size="11.5" fill="#6d7d99">例：ReLU(z)=max(0,z)</text>
+          <text x="569" y="282" text-anchor="middle" font-size="11.5" fill="#6d7d99">例：Sigmoid → 0~1</text>
+          <text x="569" y="322" text-anchor="middle" font-size="11.5" fill="#6d7d99">步骤2：拐个弯</text>
+        </g>
+        <line x1="654" y1="230" x2="720" y2="230" stroke="#00d4aa" stroke-width="2" marker-end="url(#n1)"/>
+        <text x="687" y="215" text-anchor="middle" font-size="11" fill="#6d7d99">a</text>
+
+        <!-- 输出 -->
+        <g>
+          <circle cx="790" cy="230" r="40" fill="rgba(245,166,35,0.2)" stroke="#f5a623" stroke-width="2.2"/>
+          <text x="790" y="236" text-anchor="middle" font-size="15" font-weight="900" fill="#fcd34d">y</text>
+          <text x="790" y="300" text-anchor="middle" font-size="11.5" fill="#6d7d99">步骤3：输出</text>
+        </g>
+
+        <!-- 公式 -->
+        <g>
+          <rect x="30" y="52" width="340" height="40" rx="12" fill="rgba(255,255,255,0.04)" stroke="#223153"/>
+          <text x="200" y="78" text-anchor="middle" font-size="16" font-weight="700" fill="#e8eef9" font-family="'Cascadia Code',Consolas,monospace">y = f( w₁x₁ + w₂x₂ + w₃x₃ + b )</text>
+        </g>
+        <rect x="700" y="60" width="270" height="60" rx="12" fill="rgba(139,92,246,0.10)" stroke="#8b5cf6" stroke-width="1.4"/>
+        <text x="835" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#c4b5fd">第一性原理结论</text>
+        <text x="835" y="108" text-anchor="middle" font-size="12" fill="#9aa7bd">神经元 = 加权求和 + 一个拐弯</text>
+
+        <!-- 底部四步 -->
+        <g font-size="12.5" text-anchor="middle">
+          <rect x="120" y="420" width="170" height="34" rx="10" fill="#121a2e" stroke="#2e4068"/>
+          <text x="205" y="442" fill="#a9b6cd">① 每个输入 × 权重</text>
+          <rect x="330" y="420" width="170" height="34" rx="10" fill="#121a2e" stroke="#2e4068"/>
+          <text x="415" y="442" fill="#a9b6cd">② 全部相加 + 偏置</text>
+          <rect x="540" y="420" width="170" height="34" rx="10" fill="#121a2e" stroke="#2e4068"/>
+          <text x="625" y="442" fill="#a9b6cd">③ 激活函数拐弯</text>
+          <rect x="750" y="420" width="170" height="34" rx="10" fill="#121a2e" stroke="#2e4068"/>
+          <text x="835" y="442" fill="#a9b6cd">④ 输出一个数字</text>
+        </g>
+      </svg>
+      <div class="cap"><b>图 2-2 · 神经元四步流水线。</b>输入数字 → 加权求和（加偏置）→ 激活拐弯 → 输出。权重 w 和偏置 b 是"旋钮"，训练就是在拧这些旋钮（第 3 章）。激活函数 f 是灵魂：没有它，多层网络就会塌缩成一层。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>为什么必须有"拐弯"（激活函数）？</strong>因为"直线 + 直线"还是直线。没有激活函数，堆 100 层也等价于 1 层，学不了复杂东西。拐弯 = 引入非线性 = 引入表达能力。</li>
+      <li><strong>激活函数长什么样：</strong>ReLU（负数归零，正数不变）最常用；Sigmoid 把任意数字压到 0~1，适合当概率；Softmax 把一组数字变成"加和为 1"的概率分布，分类输出用它。</li>
+      <li><strong>偏置 b 的作用：</strong>让决策边界可以不经过原点——就像直线 y = kx + b 里的 b，负责上下平移。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 2.3 感知机画线 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">2.3</span>一个神经元能干什么：在平面上画一条线</h2>
+    <p class="sec-desc">用最朴素的二维例子看：猫和狗各有两个特征（毛长、体重），一个神经元 = 画一条直线把它们分开。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="感知机决策边界图">
+        <defs>
+          <marker id="n2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#7f93b8"/>
+          </marker>
+        </defs>
+        <text x="500" y="26" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">一个神经元 = 一条决策线</text>
+
+        <!-- 坐标系 -->
+        <g>
+          <rect x="80" y="60" width="540" height="330" rx="14" fill="#0b1120" stroke="#223153" stroke-width="1.6"/>
+          <line x1="110" y1="350" x2="600" y2="350" stroke="#2e4068" stroke-width="2"/>
+          <line x1="110" y1="350" x2="110" y2="90" stroke="#2e4068" stroke-width="2"/>
+          <polygon points="600,350 588,344 588,356" fill="#2e4068"/>
+          <polygon points="110,90 104,102 116,102" fill="#2e4068"/>
+          <text x="560" y="372" font-size="12.5" fill="#6d7d99">毛的长度 →</text>
+          <text x="78" y="120" font-size="12.5" fill="#6d7d99" transform="rotate(-90 78 120)">体重 →</text>
+
+          <!-- 决策边界 -->
+          <line x1="170" y1="300" x2="540" y2="140" stroke="#f5a623" stroke-width="3.2" stroke-linecap="round"/>
+          <text x="395" y="205" font-size="13" font-weight="700" fill="#fcd34d" transform="rotate(26 395 205)">w₁x + w₂y + b = 0</text>
+
+          <!-- 点：猫（红） -->
+          <g fill="#f5576c">
+            <circle cx="180" cy="320" r="8"/><circle cx="230" cy="300" r="8"/><circle cx="200" cy="270" r="8"/>
+            <circle cx="280" cy="310" r="8"/><circle cx="250" cy="240" r="8"/><circle cx="310" cy="260" r="8"/>
+          </g>
+          <text x="130" y="334" font-size="12.5" fill="#fda4af">猫（毛短体轻）</text>
+
+          <!-- 点：狗（蓝） -->
+          <g fill="#38a3ff">
+            <circle cx="420" cy="180" r="8"/><circle cx="470" cy="200" r="8"/><circle cx="500" cy="160" r="8"/>
+            <circle cx="520" cy="230" r="8"/><circle cx="440" cy="150" r="8"/><circle cx="540" cy="200" r="8"/>
+          </g>
+          <text x="440" y="140" font-size="12.5" fill="#93c5fd">狗（毛长体重）</text>
+
+          <!-- 分隔标注 -->
+          <text x="185" y="150" font-size="12" fill="#6d7d99">线下方 → 输出 0（猫）</text>
+          <text x="430" y="300" font-size="12" fill="#6d7d99">线上方 → 输出 1（狗）</text>
+        </g>
+
+        <!-- 右侧说明 -->
+        <g>
+          <rect x="660" y="60" width="310" height="150" rx="16" fill="rgba(245,166,35,0.08)" stroke="#f5a623" stroke-width="1.6"/>
+          <text x="815" y="92" text-anchor="middle" font-size="14.5" font-weight="800" fill="#fcd34d">局限：只能分"一刀切"</text>
+          <text x="815" y="118" text-anchor="middle" font-size="12.5" fill="#a9b6cd">一条直线只能把平面分成两半</text>
+          <text x="815" y="140" text-anchor="middle" font-size="12.5" fill="#a9b6cd">猫围在狗中间？一个神经元搞不定</text>
+          <text x="815" y="176" text-anchor="middle" font-size="12" fill="#6d7d99">→ 解决办法：把神经元叠起来（下节）</text>
+
+          <rect x="660" y="230" width="310" height="160" rx="16" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.6"/>
+          <text x="815" y="262" text-anchor="middle" font-size="14.5" font-weight="800" fill="#c4b5fd">关键直觉</text>
+          <text x="815" y="290" text-anchor="middle" font-size="12.5" fill="#a9b6cd">权重 w = 线的斜率（朝向）</text>
+          <text x="815" y="312" text-anchor="middle" font-size="12.5" fill="#a9b6cd">偏置 b = 线的平移（位置）</text>
+          <text x="815" y="334" text-anchor="middle" font-size="12.5" fill="#a9b6cd">训练 = 调 w 和 b，让线"转对方向、</text>
+          <text x="815" y="356" text-anchor="middle" font-size="12.5" fill="#a9b6cd">挪对位置"把两类点分开</text>
+          <text x="815" y="382" text-anchor="middle" font-size="11.5" fill="#6d7d99">（这就是第 3 章梯度下降的雏形）</text>
+        </g>
+      </svg>
+      <div class="cap"><b>图 2-3 · 感知机画线。</b>二维里，神经元是"一条直线"；三维里是"一个平面"；高维里是"一个超平面"。所谓深度学习，就是让无数这样的直线/平面互相叠加，拼出任意复杂的形状。</div>
+    </div>
+  </section>
+
+  <!-- ============ 2.4 MLP ============ -->
+  <section class="section">
+    <h2><span class="sec-no">2.4</span>把神经元叠起来：多层感知机（MLP）</h2>
+    <p class="sec-desc">第一性原理的最后一推：为什么"叠起来"就能从画直线升级到画任意形状？因为每一层都在"组合上一层的结果"。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="多层感知机结构图与表达能力示意">
+        <defs>
+          <marker id="n3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#7f93b8"/>
+          </marker>
+        </defs>
+        <text x="500" y="26" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">叠层 = 把直线拼成曲线，把曲线拼成任意形状</text>
+
+        <!-- 层标签 -->
+        <g font-size="13" font-weight="800">
+          <text x="150" y="58" text-anchor="middle" fill="#8b5cf6">输入层</text>
+          <text x="400" y="58" text-anchor="middle" fill="#38a3ff">隐藏层 1</text>
+          <text x="650" y="58" text-anchor="middle" fill="#00d4aa">隐藏层 2</text>
+          <text x="870" y="58" text-anchor="middle" fill="#f5a623">输出层</text>
+        </g>
+
+        <!-- 连线：输入(3) → 隐藏1(4) → 隐藏2(3) → 输出(2) -->
+        <g stroke="#2e4068" stroke-width="1">
+          <line x1="164" y1="110" x2="386" y2="90"/><line x1="164" y1="110" x2="386" y2="150"/><line x1="164" y1="110" x2="386" y2="210"/><line x1="164" y1="110" x2="386" y2="270"/>
+          <line x1="164" y1="180" x2="386" y2="90"/><line x1="164" y1="180" x2="386" y2="150"/><line x1="164" y1="180" x2="386" y2="210"/><line x1="164" y1="180" x2="386" y2="270"/>
+          <line x1="164" y1="250" x2="386" y2="90"/><line x1="164" y1="250" x2="386" y2="150"/><line x1="164" y1="250" x2="386" y2="210"/><line x1="164" y1="250" x2="386" y2="270"/>
+          <line x1="414" y1="90" x2="636" y2="120"/><line x1="414" y1="150" x2="636" y2="120"/><line x1="414" y1="210" x2="636" y2="120"/><line x1="414" y1="270" x2="636" y2="120"/>
+          <line x1="414" y1="90" x2="636" y2="190"/><line x1="414" y1="150" x2="636" y2="190"/><line x1="414" y1="210" x2="636" y2="190"/><line x1="414" y1="270" x2="636" y2="190"/>
+          <line x1="414" y1="90" x2="636" y2="260"/><line x1="414" y1="150" x2="636" y2="260"/><line x1="414" y1="210" x2="636" y2="260"/><line x1="414" y1="270" x2="636" y2="260"/>
+          <line x1="664" y1="120" x2="856" y2="150"/><line x1="664" y1="190" x2="856" y2="150"/><line x1="664" y1="260" x2="856" y2="150"/>
+          <line x1="664" y1="120" x2="856" y2="230"/><line x1="664" y1="190" x2="856" y2="230"/><line x1="664" y1="260" x2="856" y2="230"/>
+        </g>
+
+        <!-- 节点 -->
+        <g>
+          <circle cx="150" cy="110" r="14" fill="rgba(139,92,246,0.35)" stroke="#8b5cf6" stroke-width="1.8"/>
+          <circle cx="150" cy="180" r="14" fill="rgba(139,92,246,0.35)" stroke="#8b5cf6" stroke-width="1.8"/>
+          <circle cx="150" cy="250" r="14" fill="rgba(139,92,246,0.35)" stroke="#8b5cf6" stroke-width="1.8"/>
+          <circle cx="400" cy="90" r="14" fill="rgba(56,163,255,0.35)" stroke="#38a3ff" stroke-width="1.8"/>
+          <circle cx="400" cy="150" r="14" fill="rgba(56,163,255,0.35)" stroke="#38a3ff" stroke-width="1.8"/>
+          <circle cx="400" cy="210" r="14" fill="rgba(56,163,255,0.35)" stroke="#38a3ff" stroke-width="1.8"/>
+          <circle cx="400" cy="270" r="14" fill="rgba(56,163,255,0.35)" stroke="#38a3ff" stroke-width="1.8"/>
+          <circle cx="650" cy="120" r="14" fill="rgba(0,212,170,0.35)" stroke="#00d4aa" stroke-width="1.8"/>
+          <circle cx="650" cy="190" r="14" fill="rgba(0,212,170,0.35)" stroke="#00d4aa" stroke-width="1.8"/>
+          <circle cx="650" cy="260" r="14" fill="rgba(0,212,170,0.35)" stroke="#00d4aa" stroke-width="1.8"/>
+          <circle cx="870" cy="150" r="14" fill="rgba(245,166,35,0.35)" stroke="#f5a623" stroke-width="1.8"/>
+          <circle cx="870" cy="230" r="14" fill="rgba(245,166,35,0.35)" stroke="#f5a623" stroke-width="1.8"/>
+        </g>
+        <text x="150" y="298" text-anchor="middle" font-size="11" fill="#6d7d99">像素</text>
+        <text x="900" y="146" font-size="11" fill="#6d7d99">猫?</text>
+        <text x="900" y="226" font-size="11" fill="#6d7d99">狗?</text>
+
+        <!-- 图注 -->
+        <text x="500" y="322" text-anchor="middle" font-size="12.5" fill="#6d7d99">每个圆圈 = 一个"加权求和 + 拐弯"的神经元（图 2-2）；每条线 = 一个权重 w（要学的旋钮）</text>
+        <text x="500" y="344" text-anchor="middle" font-size="12.5" fill="#6d7d99">"全连接" = 上一层每个神经元都连到下一层每个神经元</text>
+
+        <!-- 表达能力三级 -->
+        <g>
+          <rect x="40" y="365" width="290" height="120" rx="14" fill="rgba(245,87,108,0.08)" stroke="#f5576c" stroke-width="1.6"/>
+          <text x="185" y="391" text-anchor="middle" font-size="13" font-weight="800" fill="#fda4af">1 个神经元</text>
+          <text x="185" y="413" text-anchor="middle" font-size="11.5" fill="#a9b6cd">一条直线，分成两半</text>
+          <line x1="70" y1="455" x2="300" y2="430" stroke="#f5576c" stroke-width="2.5"/>
+          <circle cx="95" cy="448" r="6" fill="#f5576c"/><circle cx="280" cy="432" r="6" fill="#38a3ff"/>
+
+          <rect x="350" y="365" width="290" height="120" rx="14" fill="rgba(245,166,35,0.08)" stroke="#f5a623" stroke-width="1.6"/>
+          <text x="495" y="391" text-anchor="middle" font-size="13" font-weight="800" fill="#fcd34d">一层神经元</text>
+          <text x="495" y="413" text-anchor="middle" font-size="11.5" fill="#a9b6cd">几条直线拼成折线 / 凸形</text>
+          <polygon points="390,458 500,408 610,458" fill="none" stroke="#f5a623" stroke-width="2.5"/>
+          <circle cx="405" cy="452" r="6" fill="#38a3ff"/><circle cx="595" cy="452" r="6" fill="#38a3ff"/><circle cx="500" cy="423" r="6" fill="#f5576c"/>
+
+          <rect x="660" y="365" width="300" height="120" rx="14" fill="rgba(0,212,170,0.08)" stroke="#00d4aa" stroke-width="1.6"/>
+          <text x="810" y="391" text-anchor="middle" font-size="13" font-weight="800" fill="#5eead4">很多层神经元</text>
+          <text x="810" y="413" text-anchor="middle" font-size="11.5" fill="#a9b6cd">任意形状（万能近似）</text>
+          <path d="M 690 460 Q 730 420 790 445 T 940 440" fill="none" stroke="#00d4aa" stroke-width="2.5"/>
+          <circle cx="705" cy="456" r="6" fill="#38a3ff"/><circle cx="925" cy="442" r="6" fill="#f5576c"/>
+        </g>
+
+        <!-- 定理 -->
+        <rect x="40" y="505" width="920" height="88" rx="16" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.6"/>
+        <text x="500" y="531" text-anchor="middle" font-size="15" font-weight="800" fill="#c4b5fd">万能近似定理（Universal Approximation Theorem）</text>
+        <text x="500" y="555" text-anchor="middle" font-size="13" fill="#a9b6cd">只要隐藏层够宽，一个"单隐藏层"网络就能以任意精度逼近<tspan fill="#5eead4" font-weight="700">任何</tspan>连续函数——不管形状多怪。</text>
+        <text x="500" y="577" text-anchor="middle" font-size="12.5" fill="#6d7d99">注意：定理保证"能表示"，不保证"学得到"（要靠训练 + 数据）——这正是第 4 章批判性思维要打的预防针</text>
+      </svg>
+      <div class="cap"><b>图 2-4 · 堆叠的力量。</b>上面是网络结构（怎么连），下面是它的表达能力（能画出多复杂的形状）：神经元是"直线级"，一层是"折线级"，很多层是"任意形状级"。记住：网络只是一个"表达式"，还没学——怎么让它学会，是第 3 章。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>MLP（多层感知机）</strong>就是"全连接层叠全连接层"，是最朴素也最完整的神经网络，后面所有模型（CNN、Transformer）都是它的变体或进阶。</li>
+      <li><strong>"深"和"宽"：</strong>层数多叫深（深度学习的"深"），每层节点多叫宽。深比宽更"会分层抽象"：先学边缘 → 再学形状 → 再学部件 → 最后学"猫"。</li>
+      <li><strong>第一性原理检验：</strong>现在再看到任何模型图，你已经能认出它的本质零件——全都是图 2-2 那个小机器。第 6 章讲 Transformer 时，你会发现它只是换了"连接方式"（注意力），零件还是那套。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 视频 ============ -->
+  <section class="section">
+    <h2><span class="sec-no alt">▶</span>配合视频：3Blue1Brown 的神经网络可视化</h2>
+    <p class="sec-desc">这大概是全网把"神经元在算什么"讲得最清楚的可视化，与本图 2-2 / 2-4 一一对应。</p>
+    <div class="video-wrap">
+      <div class="ratio">
+        <iframe src="//player.bilibili.com/player.html?bvid=BV1XKaUzsEhX&page=1&high_quality=1&danmaku=0" scrolling="no" frameborder="no" allowfullscreen="true" title="3Blue1Brown 人工智能系列"></iframe>
+      </div>
+      <div class="video-cap">
+        <span class="v-title">🎬 3Blue1Brown《人工智能》系列（含神经网络、反向传播、Transformer）</span>
+        <a class="v-link" href="https://www.bilibili.com/video/BV1XKaUzsEhX/" target="_blank" rel="noopener">在 B 站打开 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 总结 ============ -->
+  <section class="section">
+    <h2><span class="sec-no alt3">★</span>本章小结</h2>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><div><b>剥洋葱</b><span>"识别猫"→ 像素数字 → 加权求和 → 概率。底层只有乘法和加法。</span></div></div>
+      <div class="step"><span class="n">2</span><div><b>解剖神经元</b><span>加权求和（+偏置）→ 激活拐弯 → 输出。w、b 是可拧的旋钮。</span></div></div>
+      <div class="step"><span class="n">3</span><div><b>看能力边界</b><span>一个神经元 = 一条决策线；只能切一刀，叠起来才能画任意形状。</span></div></div>
+      <div class="step"><span class="n">4</span><div><b>背下定理</b><span>万能近似：够宽的单层网络能逼近任何连续函数——"能表示"不等于"学得到"。</span></div></div>
+    </div>
+  </section>
+
+  <div class="pager">
+    <a href="chapter1.html"><div class="dir">← 上一章</div><div class="t">① 先画一张深度学习地图</div></a>
+    <a class="next" href="chapter3.html"><div class="dir">下一章 →</div><div class="t">③ 系统思维：训练 = 一个巨大的反馈回路</div></a>
+  </div>
+
+</main>
+
+<footer class="site">
+  <div>学科地图 × 深度学习 · 第 2 章 第一性原理</div>
+</footer>
+
+<button id="toTop" title="回到顶部">↑</button>
+<script src="js/main.js"></script>
+</body>
+</html>

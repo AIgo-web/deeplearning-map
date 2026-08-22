@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第5章 超参数与实验决策 —— 学科地图 × 深度学习</title>
+<meta name="description" content="用决策科学（决策树、权衡矩阵、预验、搜索策略）做深度学习实验决策：学习率、批大小、超参数搜索。SVG 图解为主。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="topbar">
+  <a class="brand" href="index.html">
+    <span class="logo-dot">深</span>
+    学科地图 × 深度学习
+  </a>
+  <div class="chip-nav">
+    <a class="chip" href="index.html">🏠 首页</a>
+    <a class="chip" href="chapter1.html">① 地图</a>
+    <a class="chip" href="chapter2.html">② 神经元</a>
+    <a class="chip" href="chapter3.html">③ 训练回路</a>
+    <a class="chip" href="chapter4.html">④ 模型体检</a>
+    <a class="chip" href="chapter5.html">⑤ 超参数决策</a>
+    <a class="chip" href="chapter6.html">⑥ 复杂涌现</a>
+    <a class="chip" href="chapter7.html">⑦ 工程落地</a>
+    <a class="chip" href="chapter8.html">⑧ 工具箱</a>
+  </div>
+</nav>
+<div class="read-progress"></div>
+
+<main class="container">
+
+  <header class="ch-hero">
+    <div class="crumb"><a href="index.html">首页</a> / 第 5 章</div>
+    <h1>🎲 超参数与实验决策</h1>
+    <div class="meta">
+      <span class="pill">学科透镜：决策科学 / 行为经济学</span>
+      <span class="pill">难度：★★★☆☆</span>
+      <span class="pill">本章 4 图 + 1 视频</span>
+    </div>
+    <p class="lead">训练一个模型，本质是在不确定下做一连串选择：学习率设多少？批大小多大？模型多深？训练多久？《思考，快与慢》告诉我们：人最容易在不确定下犯系统性错误（锚定、可得性、赌徒谬误）。本章把决策科学搬进炼丹房：<b>把"碰运气"升级成"决策流程"</b>——画决策树、算权衡、做预验（premortem）、用正确的搜索策略。</p>
+  </header>
+
+  <div class="mind">
+    <div class="icon">⚖️</div>
+    <div>
+      <h4>本学科心法：决策 = 选项 × 概率 × 代价，不是直觉</h4>
+      <p>决策科学把"感觉"翻译成"预期效用"：每个超参数选择都有成功概率和资源代价。先算账，再动手；每次实验都记录，让数据替记忆说话（对抗确认偏误）。</p>
+    </div>
+  </div>
+
+  <!-- ============ 5.1 决策五步法 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">5.1</span>实验决策五步法：从"瞎试"到"流程"</h2>
+    <p class="sec-desc">一个严谨的深度学习实验，不是"调一调看看效果"，而是走完五步的决策过程。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="实验决策五步法流程图">
+        <defs>
+          <marker id="dec1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#38a3ff"/>
+          </marker>
+        </defs>
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">决策五步：想清楚再做，做一次算一次</text>
+
+        <!-- 5 steps -->
+        <g>
+          <rect x="24" y="70" width="172" height="170" rx="14" fill="rgba(56,163,255,0.08)" stroke="#38a3ff" stroke-width="1.6"/>
+          <circle cx="110" cy="104" r="20" fill="rgba(56,163,255,0.3)"/>
+          <text x="110" y="110" text-anchor="middle" font-size="16" font-weight="900" fill="#93c5fd">1</text>
+          <text x="110" y="150" text-anchor="middle" font-size="14" font-weight="800" fill="#93c5fd">明确目标</text>
+          <text x="110" y="176" text-anchor="middle" font-size="12" fill="#9aa7bd">要优化的指标</text>
+          <text x="110" y="196" text-anchor="middle" font-size="12" fill="#9aa7bd">（验证集上的什么？）</text>
+          <text x="110" y="222" text-anchor="middle" font-size="11.5" fill="#6d7d99">预算：几天？几块 GPU？</text>
+
+          <rect x="216" y="70" width="172" height="170" rx="14" fill="rgba(0,212,170,0.08)" stroke="#00d4aa" stroke-width="1.6"/>
+          <circle cx="302" cy="104" r="20" fill="rgba(0,212,170,0.3)"/>
+          <text x="302" y="110" text-anchor="middle" font-size="16" font-weight="900" fill="#5eead4">2</text>
+          <text x="302" y="150" text-anchor="middle" font-size="14" font-weight="800" fill="#5eead4">列选项</text>
+          <text x="302" y="176" text-anchor="middle" font-size="12" fill="#9aa7bd">哪些超参数值得动？</text>
+          <text x="302" y="196" text-anchor="middle" font-size="12" fill="#9aa7bd">各自取值范围？</text>
+          <text x="302" y="222" text-anchor="middle" font-size="11.5" fill="#6d7d99">先只动 1~2 个，其余固定</text>
+
+          <rect x="408" y="70" width="172" height="170" rx="14" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.6"/>
+          <circle cx="494" cy="104" r="20" fill="rgba(139,92,246,0.3)"/>
+          <text x="494" y="110" text-anchor="middle" font-size="16" font-weight="900" fill="#c4b5fd">3</text>
+          <text x="494" y="150" text-anchor="middle" font-size="14" font-weight="800" fill="#c4b5fd">估代价</text>
+          <text x="494" y="176" text-anchor="middle" font-size="12" fill="#9aa7bd">每次实验 = 多少 GPU 时</text>
+          <text x="494" y="196" text-anchor="middle" font-size="12" fill="#9aa7bd">× 电费 × 时间</text>
+          <text x="494" y="222" text-anchor="middle" font-size="11.5" fill="#6d7d99">算力是硬预算，不是无限的</text>
+
+          <rect x="600" y="70" width="172" height="170" rx="14" fill="rgba(245,166,35,0.08)" stroke="#f5a623" stroke-width="1.6"/>
+          <circle cx="686" cy="104" r="20" fill="rgba(245,166,35,0.3)"/>
+          <text x="686" y="110" text-anchor="middle" font-size="16" font-weight="900" fill="#fcd34d">4</text>
+          <text x="686" y="150" text-anchor="middle" font-size="14" font-weight="800" fill="#fcd34d">做预验</text>
+          <text x="686" y="176" text-anchor="middle" font-size="12" fill="#9aa7bd">假设已经失败，倒推</text>
+          <text x="686" y="196" text-anchor="middle" font-size="12" fill="#9aa7bd">最可能的原因并预防</text>
+          <text x="686" y="222" text-anchor="middle" font-size="11.5" fill="#6d7d99">（图 5-4 展开）</text>
+
+          <rect x="792" y="70" width="184" height="170" rx="14" fill="rgba(245,87,108,0.08)" stroke="#f5576c" stroke-width="1.6"/>
+          <circle cx="884" cy="104" r="20" fill="rgba(245,87,108,0.3)"/>
+          <text x="884" y="110" text-anchor="middle" font-size="16" font-weight="900" fill="#fda4af">5</text>
+          <text x="884" y="150" text-anchor="middle" font-size="14" font-weight="800" fill="#fda4af">小试 → 放大</text>
+          <text x="884" y="176" text-anchor="middle" font-size="12" fill="#9aa7bd">小数据集先快速验证</text>
+          <text x="884" y="196" text-anchor="middle" font-size="12" fill="#9aa7bd">趋势对了再全量跑</text>
+          <text x="884" y="222" text-anchor="middle" font-size="11.5" fill="#6d7d99">每次实验记日志（防遗忘）</text>
+        </g>
+
+        <g stroke="#38a3ff" stroke-width="2.6" marker-end="url(#dec1)">
+          <line x1="200" y1="155" x2="212" y2="155"/>
+          <line x1="392" y1="155" x2="404" y2="155"/>
+          <line x1="584" y1="155" x2="596" y2="155"/>
+          <line x1="776" y1="155" x2="788" y2="155"/>
+        </g>
+
+        <text x="500" y="290" text-anchor="middle" font-size="13" fill="#6d7d99">一句话：先花 10 分钟把"要决策什么、代价多少、怎么防失败"写下来，胜过烧 10 小时 GPU 瞎试</text>
+      </svg>
+      <div class="cap"><b>图 5-1 · 决策五步法。</b>决策科学把"调参"变成"决策流程"。第 4 步预验是防呆神器：与其祈祷别失败，不如先假定失败、倒推原因。</div>
+    </div>
+  </section>
+
+  <!-- ============ 5.2 权衡矩阵 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">5.2</span>权衡矩阵：学习率 × 批大小</h2>
+    <p class="sec-desc">两个最常见的超参数不是独立转的旋钮，它们是"耦合"的。用 2×2 矩阵看四种组合的命运。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="学习率与批大小权衡矩阵">
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">旋钮矩阵：四种组合，四种性格</text>
+
+        <!-- 轴标签 -->
+        <text x="200" y="72" text-anchor="middle" font-size="14" font-weight="800" fill="#6d7d99">学习率小 η↓</text>
+        <text x="720" y="72" text-anchor="middle" font-size="14" font-weight="800" fill="#6d7d99">学习率大 η↑</text>
+        <text x="66" y="250" text-anchor="middle" font-size="14" font-weight="800" fill="#6d7d99" transform="rotate(-90 66 250)">批大小大 ↑</text>
+        <text x="66" y="360" text-anchor="middle" font-size="14" font-weight="800" fill="#6d7d99" transform="rotate(-90 66 360)">批大小小 ↓</text>
+
+        <!-- 小lr 大batch -->
+        <g>
+          <rect x="110" y="88" width="360" height="170" rx="14" fill="rgba(56,163,255,0.07)" stroke="#38a3ff" stroke-width="1.6"/>
+          <text x="290" y="118" text-anchor="middle" font-size="14.5" font-weight="800" fill="#93c5fd">稳妥批量型</text>
+          <text x="290" y="148" text-anchor="middle" font-size="12" fill="#a9b6cd">梯度方向准（噪声小），步子小</text>
+          <text x="290" y="172" text-anchor="middle" font-size="12" fill="#a9b6cd">→ 训练稳定，计算吞吐高</text>
+          <text x="290" y="206" text-anchor="middle" font-size="12" fill="#fcd34d">⚠ 但可能泛化略差</text>
+          <text x="290" y="228" text-anchor="middle" font-size="11.5" fill="#6d7d99">（大 batch 常钻"尖锐最小值"）</text>
+          <text x="290" y="250" text-anchor="middle" font-size="11.5" fill="#6d7d99">对策：加学习率 warmup</text>
+        </g>
+
+        <!-- 大lr 大batch -->
+        <g>
+          <rect x="490" y="88" width="360" height="170" rx="14" fill="rgba(245,87,108,0.07)" stroke="#f5576c" stroke-width="1.6"/>
+          <text x="670" y="118" text-anchor="middle" font-size="14.5" font-weight="800" fill="#fda4af">💥 翻车组合</text>
+          <text x="670" y="148" text-anchor="middle" font-size="12" fill="#a9b6cd">大步子 + 准方向 = 可能一路冲过头</text>
+          <text x="670" y="172" text-anchor="middle" font-size="12" fill="#a9b6cd">→ 损失震荡，甚至发散成 NaN</text>
+          <text x="670" y="206" text-anchor="middle" font-size="12" fill="#fda4af">要救：大幅降 lr 或加梯度裁剪</text>
+          <text x="670" y="228" text-anchor="middle" font-size="12" fill="#6d7d99">（除非配合 lr 调度器精心设计）</text>
+        </g>
+
+        <!-- 小lr 小batch -->
+        <g>
+          <rect x="110" y="268" width="360" height="140" rx="14" fill="rgba(0,212,170,0.07)" stroke="#00d4aa" stroke-width="1.6"/>
+          <text x="290" y="298" text-anchor="middle" font-size="14.5" font-weight="800" fill="#5eead4">精细慢炖型</text>
+          <text x="290" y="328" text-anchor="middle" font-size="12" fill="#a9b6cd">噪声大（方向抖）但泛化好</text>
+          <text x="290" y="352" text-anchor="middle" font-size="12" fill="#a9b6cd">→ 最稳的"保险配置"，就是慢</text>
+          <text x="290" y="384" text-anchor="middle" font-size="12" fill="#fcd34d">新手起步推荐这一格</text>
+        </g>
+
+        <!-- 大lr 小batch -->
+        <g>
+          <rect x="490" y="268" width="360" height="140" rx="14" fill="rgba(245,166,35,0.07)" stroke="#f5a623" stroke-width="1.6"/>
+          <text x="670" y="298" text-anchor="middle" font-size="14.5" font-weight="800" fill="#fcd34d">摇滚过山车型</text>
+          <text x="670" y="328" text-anchor="middle" font-size="12" fill="#a9b6cd">方向抖 × 步子大 = 剧烈震荡</text>
+          <text x="670" y="352" text-anchor="middle" font-size="12" fill="#a9b6cd">→ 训练曲线心电图，难收敛</text>
+          <text x="670" y="384" text-anchor="middle" font-size="12" fill="#6d7d99">唯一用处：快速探路（粗搜阶段）</text>
+        </g>
+
+        <!-- 耦合结论 -->
+        <rect x="110" y="420" width="740" height="0" rx="10" fill="none"/>
+        <text x="500" y="432" text-anchor="middle" font-size="13" fill="#5eead4" font-weight="700">耦合规律：批大小翻 k 倍 → 学习率通常也翻 k 倍（linear scaling rule）；动一个，另一个要跟着想</text>
+      </svg>
+      <div class="cap"><b>图 5-2 · 旋钮矩阵。</b>决策科学的关键提醒：超参数是<b>联合分布</b>，不是独立变量。只看学习率不看批大小，就像只调方向盘不调油门。记住四格性格，起步选"精细慢炖"，翻车先想到"摇滚过山车"。</div>
+    </div>
+  </section>
+
+  <!-- ============ 5.3 搜索策略 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">5.3</span>怎么找最优组合：三种搜索策略</h2>
+    <p class="sec-desc">决策定了"要动哪几个旋钮"，接下来是怎么在参数空间里找好点。三种策略，预算相同，效率天差地别。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="超参数搜索策略对比图">
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">同样的预算，三种找法</text>
+
+        <!-- 网格 -->
+        <g>
+          <rect x="30" y="56" width="300" height="300" rx="16" fill="rgba(56,163,255,0.05)" stroke="#38a3ff" stroke-width="1.6"/>
+          <text x="180" y="84" text-anchor="middle" font-size="14.5" font-weight="800" fill="#93c5fd">网格搜索 Grid</text>
+          <g stroke="#223153" stroke-width="1">
+            <line x1="70" y1="120" x2="290" y2="120"/><line x1="70" y1="165" x2="290" y2="165"/><line x1="70" y1="210" x2="290" y2="210"/><line x1="70" y1="255" x2="290" y2="255"/><line x1="70" y1="300" x2="290" y2="300"/>
+            <line x1="110" y1="90" x2="110" y2="330"/><line x1="150" y1="90" x2="150" y2="330"/><line x1="190" y1="90" x2="190" y2="330"/><line x1="230" y1="90" x2="230" y2="330"/><line x1="270" y1="90" x2="270" y2="330"/>
+          </g>
+          <g fill="#38a3ff">
+            <circle cx="110" cy="120" r="5"/><circle cx="150" cy="120" r="5"/><circle cx="190" cy="120" r="5"/><circle cx="230" cy="120" r="5"/><circle cx="270" cy="120" r="5"/>
+            <circle cx="110" cy="165" r="5"/><circle cx="150" cy="165" r="5"/><circle cx="190" cy="165" r="5"/><circle cx="230" cy="165" r="5"/><circle cx="270" cy="165" r="5"/>
+            <circle cx="110" cy="210" r="5"/><circle cx="150" cy="210" r="5"/><circle cx="190" cy="210" r="5"/><circle cx="230" cy="210" r="5"/><circle cx="270" cy="210" r="5"/>
+            <circle cx="110" cy="255" r="5"/><circle cx="150" cy="255" r="5"/><circle cx="190" cy="255" r="5"/><circle cx="230" cy="255" r="5"/><circle cx="270" cy="255" r="5"/>
+            <circle cx="110" cy="300" r="5"/><circle cx="150" cy="300" r="5"/><circle cx="190" cy="300" r="5"/><circle cx="230" cy="300" r="5"/><circle cx="270" cy="300" r="5"/>
+          </g>
+          <text x="180" y="340" text-anchor="middle" font-size="12" fill="#6d7d99">25 次实验全跑——</text>
+          <text x="180" y="356" text-anchor="middle" font-size="12" fill="#6d7d99">细看均匀，实则浪费（很多点没用）</text>
+        </g>
+
+        <!-- 随机 -->
+        <g>
+          <rect x="350" y="56" width="300" height="300" rx="16" fill="rgba(0,212,170,0.06)" stroke="#00d4aa" stroke-width="1.6"/>
+          <text x="500" y="84" text-anchor="middle" font-size="14.5" font-weight="800" fill="#5eead4">随机搜索 Random ✓</text>
+          <rect x="390" y="100" width="220" height="230" rx="10" fill="#0b1120" stroke="#223153"/>
+          <g fill="#4ade80">
+            <circle cx="410" cy="130" r="5"/><circle cx="470" cy="150" r="5"/><circle cx="430" cy="200" r="5"/><circle cx="560" cy="160" r="5"/><circle cx="520" cy="240" r="5"/>
+            <circle cx="590" cy="220" r="5"/><circle cx="400" cy="280" r="5"/><circle cx="480" cy="290" r="5"/><circle cx="550" cy="300" r="5"/><circle cx="440" cy="250" r="5"/>
+            <circle cx="500" cy="180" r="5"/><circle cx="580" cy="130" r="5"/><circle cx="460" cy="110" r="5"/><circle cx="540" cy="200" r="5"/><circle cx="420" cy="230" r="5"/>
+            <circle cx="510" cy="270" r="5"/><circle cx="450" cy="310" r="5"/><circle cx="570" cy="270" r="5"/><circle cx="530" cy="130" r="5"/><circle cx="415" cy="160" r="5"/>
+            <circle cx="600" cy="180" r="5"/><circle cx="490" cy="120" r="5"/><circle cx="560" cy="290" r="5"/><circle cx="435" cy="295" r="5"/><circle cx="505" cy="215" r="5"/>
+          </g>
+          <text x="500" y="340" text-anchor="middle" font-size="12" fill="#6d7d99">同样 25 次预算，随机撒点</text>
+          <text x="500" y="356" text-anchor="middle" font-size="12" fill="#6d7d99">覆盖维度更全——实践首选</text>
+        </g>
+
+        <!-- 贝叶斯 -->
+        <g>
+          <rect x="670" y="56" width="300" height="300" rx="16" fill="rgba(139,92,246,0.06)" stroke="#8b5cf6" stroke-width="1.6"/>
+          <text x="820" y="84" text-anchor="middle" font-size="14.5" font-weight="800" fill="#c4b5fd">贝叶斯优化（智能）</text>
+          <rect x="710" y="100" width="220" height="230" rx="10" fill="#0b1120" stroke="#223153"/>
+          <g fill="#8b5cf6" opacity="0.25">
+            <circle cx="730" cy="130" r="5"/><circle cx="760" cy="180" r="5"/><circle cx="790" cy="150" r="5"/>
+          </g>
+          <g fill="#c4b5fd">
+            <circle cx="730" cy="130" r="5"/><circle cx="830" cy="120" r="5"/><circle cx="880" cy="160" r="5"/>
+            <circle cx="850" cy="200" r="5"/><circle cx="810" cy="240" r="5"/><circle cx="900" cy="250" r="5"/>
+          </g>
+          <g fill="#ec4899">
+            <circle cx="900" cy="250" r="7"/><circle cx="920" cy="270" r="7"/><circle cx="880" cy="290" r="7"/>
+          </g>
+          <ellipse cx="895" cy="255" rx="40" ry="45" fill="none" stroke="#ec4899" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <text x="820" y="340" text-anchor="middle" font-size="12" fill="#6d7d99">先粗后细：根据已有结果预测</text>
+          <text x="820" y="356" text-anchor="middle" font-size="12" fill="#6d7d99">"哪里最可能更好"，集中火力（粉色区）</text>
+        </g>
+      </svg>
+      <div class="cap"><b>图 5-3 · 搜索策略。</b>网格搜索整齐但浪费；随机搜索同预算下覆盖更广（维度高时尤其明显）；贝叶斯优化用"已有结果"智能选下一个点，最省预算但要额外依赖库（如 Optuna）。预算紧张 → 随机；预算宽裕且想自动化 → 贝叶斯。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>先粗后细原则：</strong>第一轮大范围粗搜（大步长），锁定有希望的区域，第二轮小范围细搜。不要第一轮就把预算烧在精细网格上。</li>
+      <li><strong>每轮只改一个变量的陷阱（手动调参通病）：</strong>超参数互相耦合（图 5-2），逐变量调容易反复横跳。用"成对扫描"或干脆交给搜索算法。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 5.4 预验 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">5.4</span>预验（Premortem）：先假装失败，再倒推原因</h2>
+    <p class="sec-desc">《侦察兵思维》与决策科学都推荐这个技巧：项目开始前，假设"它已经失败了"，问"最可能败在哪？"——把失败提前想一遍，成功率翻倍。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="预验 premortem 图">
+        <defs>
+          <marker id="pm1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#f5576c"/>
+          </marker>
+        </defs>
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">预验：给未来的失败提前开"追悼会"</text>
+
+        <!-- 中心 -->
+        <g>
+          <rect x="360" y="170" width="280" height="120" rx="60" fill="rgba(245,87,108,0.12)" stroke="#f5576c" stroke-width="2.4"/>
+          <text x="500" y="222" text-anchor="middle" font-size="17" font-weight="900" fill="#fda4af">假设项目已失败</text>
+          <text x="500" y="252" text-anchor="middle" font-size="13" fill="#a9b6cd">倒推：最可能死在哪儿？</text>
+        </g>
+
+        <!-- 四周死因 -->
+        <g font-size="12.5">
+          <!-- 上 -->
+          <g>
+            <rect x="150" y="56" width="220" height="76" rx="12" fill="rgba(56,163,255,0.08)" stroke="#38a3ff" stroke-width="1.4"/>
+            <text x="260" y="86" text-anchor="middle" font-size="13.5" font-weight="800" fill="#93c5fd">死因①：数据崩了</text>
+            <text x="260" y="110" text-anchor="middle" font-size="11.5" fill="#9aa7bd">标注错、样本少、分布偏</text>
+            <line x1="330" y1="132" x2="420" y2="172" stroke="#f5576c" stroke-width="1.6" marker-end="url(#pm1)"/>
+          </g>
+          <g>
+            <rect x="620" y="56" width="220" height="76" rx="12" fill="rgba(245,166,35,0.08)" stroke="#f5a623" stroke-width="1.4"/>
+            <text x="730" y="86" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fcd34d">死因②：超参没调好</text>
+            <text x="730" y="110" text-anchor="middle" font-size="11.5" fill="#9aa7bd">lr 太大发散 / 太小没收敛</text>
+            <line x1="650" y1="132" x2="580" y2="172" stroke="#f5576c" stroke-width="1.6" marker-end="url(#pm1)"/>
+          </g>
+          <!-- 左 -->
+          <g>
+            <rect x="36" y="210" width="220" height="76" rx="12" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.4"/>
+            <text x="146" y="240" text-anchor="middle" font-size="13.5" font-weight="800" fill="#c4b5fd">死因③：算力爆预算</text>
+            <text x="146" y="264" text-anchor="middle" font-size="11.5" fill="#9aa7bd">模型太大 / 训练太久烧钱</text>
+            <line x1="256" y1="248" x2="356" y2="236" stroke="#f5576c" stroke-width="1.6" marker-end="url(#pm1)"/>
+          </g>
+          <!-- 右 -->
+          <g>
+            <rect x="740" y="210" width="220" height="76" rx="12" fill="rgba(0,212,170,0.08)" stroke="#00d4aa" stroke-width="1.4"/>
+            <text x="850" y="240" text-anchor="middle" font-size="13.5" font-weight="800" fill="#5eead4">死因④：过拟合没防住</text>
+            <text x="850" y="264" text-anchor="middle" font-size="11.5" fill="#9aa7bd">训练集满分，上线即翻车</text>
+            <line x1="740" y1="248" x2="644" y2="236" stroke="#f5576c" stroke-width="1.6" marker-end="url(#pm1)"/>
+          </g>
+          <!-- 下 -->
+          <g>
+            <rect x="150" y="330" width="220" height="76" rx="12" fill="rgba(245,87,108,0.08)" stroke="#f5576c" stroke-width="1.4"/>
+            <text x="260" y="360" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fda4af">死因⑤：需求变了</text>
+            <text x="260" y="384" text-anchor="middle" font-size="11.5" fill="#9aa7bd">做出来没人用 / 指标不对</text>
+            <line x1="330" y1="330" x2="420" y2="292" stroke="#f5576c" stroke-width="1.6" marker-end="url(#pm1)"/>
+          </g>
+          <g>
+            <rect x="620" y="330" width="220" height="76" rx="12" fill="rgba(74,222,128,0.08)" stroke="#4ade80" stroke-width="1.4"/>
+            <text x="730" y="360" text-anchor="middle" font-size="13.5" font-weight="800" fill="#86efac">死因⑥：没有基线对比</text>
+            <text x="730" y="384" text-anchor="middle" font-size="11.5" fill="#9aa7bd">不知道好没好，功劳说不清</text>
+            <line x1="650" y1="330" x2="580" y2="292" stroke="#f5576c" stroke-width="1.6" marker-end="url(#pm1)"/>
+          </g>
+        </g>
+
+        <text x="500" y="448" text-anchor="middle" font-size="13.5" fill="#5eead4" font-weight="700">对策：把每个死因写成一行"预防清单"，开工前逐条打勾——预验 10 分钟，省下 10 天返工</text>
+      </svg>
+      <div class="cap"><b>图 5-4 · 预验追悼会。</b>决策科学的"反直觉"技巧：不想成功，想失败。写下的六条死因中，只要预防住最致命的 2~3 条，项目成功率就大增。这就是把"不确定性"翻译成"可管理的风险清单"。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>对抗乐观偏差：</strong>人类天生乐观（规划谬误），预验是给乐观踩刹车。</li>
+      <li><strong>顺手做"基线"：</strong>开工第一件事就是跑一个简单 baseline（比如线性模型），给后续所有实验一个参照系——这也是死因⑥的解药。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 视频 ============ -->
+  <section class="section">
+    <h2><span class="sec-no alt">▶</span>配合视频：SGD 到底在随机什么</h2>
+    <p class="sec-desc">3 分钟动画讲清"批大小"为什么影响训练——和本章权衡矩阵直接呼应。</p>
+    <div class="video-wrap">
+      <div class="ratio">
+        <iframe src="//player.bilibili.com/player.html?bvid=BV1363WzYEcc&page=1&high_quality=1&danmaku=0" scrolling="no" frameborder="no" allowfullscreen="true" title="SGD 随机梯度下降原理动画"></iframe>
+      </div>
+      <div class="video-cap">
+        <span class="v-title">🎬 《SGD 到底在"随机"啥？》3 分钟动画扒光随机梯度下降原理</span>
+        <a class="v-link" href="https://www.bilibili.com/video/BV1363WzYEcc/" target="_blank" rel="noopener">在 B 站打开 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 总结 ============ -->
+  <section class="section">
+    <h2><span class="sec-no alt3">★</span>本章小结</h2>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><div><b>流程化</b><span>目标 → 选项 → 代价 → 预验 → 小试放大。先写决策，再烧 GPU。</span></div></div>
+      <div class="step"><span class="n">2</span><div><b>记耦合</b><span>学习率 × 批大小是联合旋钮：批大小翻倍，学习率通常也翻倍。</span></div></div>
+      <div class="step"><span class="n">3</span><div><b>选策略</b><span>预算有限用随机搜索；想自动化用贝叶斯（Optuna）；先粗后细，别第一轮就精细网格。</span></div></div>
+      <div class="step"><span class="n">4</span><div><b>做预验</b><span>假装失败倒推死因，写成预防清单逐条打勾；先跑 baseline 建立参照系。</span></div></div>
+    </div>
+  </section>
+
+  <div class="pager">
+    <a href="chapter4.html"><div class="dir">← 上一章</div><div class="t">④ 批判性思维：给模型做体检</div></a>
+    <a class="next" href="chapter6.html"><div class="dir">下一章 →</div><div class="t">⑥ 复杂科学：Transformer 与涌现</div></a>
+  </div>
+
+</main>
+
+<footer class="site">
+  <div>学科地图 × 深度学习 · 第 5 章 决策科学</div>
+</footer>
+
+<button id="toTop" title="回到顶部">↑</button>
+<script src="js/main.js"></script>
+</body>
+</html>

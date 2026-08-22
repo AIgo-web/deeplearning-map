@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第8章 综合工具箱 —— 学科地图 × 深度学习</title>
+<meta name="description" content="多元思维模型收官章：八大学科组合拳、大模型幻觉案例的五种解释、12 周自学计划。SVG 图解为主。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="topbar">
+  <a class="brand" href="index.html">
+    <span class="logo-dot">深</span>
+    学科地图 × 深度学习
+  </a>
+  <div class="chip-nav">
+    <a class="chip" href="index.html">🏠 首页</a>
+    <a class="chip" href="chapter1.html">① 地图</a>
+    <a class="chip" href="chapter2.html">② 神经元</a>
+    <a class="chip" href="chapter3.html">③ 训练回路</a>
+    <a class="chip" href="chapter4.html">④ 模型体检</a>
+    <a class="chip" href="chapter5.html">⑤ 超参数决策</a>
+    <a class="chip" href="chapter6.html">⑥ 复杂涌现</a>
+    <a class="chip" href="chapter7.html">⑦ 工程落地</a>
+    <a class="chip" href="chapter8.html">⑧ 工具箱</a>
+  </div>
+</nav>
+<div class="read-progress"></div>
+
+<main class="container">
+
+  <header class="ch-hero">
+    <div class="crumb"><a href="index.html">首页</a> / 第 8 章</div>
+    <h1>🧰 综合工具箱：收束成法</h1>
+    <div class="meta">
+      <span class="pill">学科透镜：多元思维模型（多透镜交叉验证）</span>
+      <span class="pill">难度：★★★☆☆</span>
+      <span class="pill">本章 3 图 + 1 视频 + 12 周计划</span>
+    </div>
+    <p class="lead">芒格说："手里拿着锤子，看什么都像钉子。"多元思维模型 = 一个装满了各种工具的箱子，遇事不只用一种工具。本章做三件事：把前七章的学科串成<b>组合拳</b>；用一个真实难题（大模型为什么胡说）演练<b>五种透镜交叉解释</b>；最后给你一份<b>12 周自学计划</b>，把整站内容变成可执行的时间表。毕业快乐 🎓</p>
+  </header>
+
+  <div class="mind">
+    <div class="icon">🕶️</div>
+    <div>
+      <h4>本学科心法：多透镜交叉验证，避免"铁锤人"陷阱</h4>
+      <p>任何一个复杂问题，单一模型都会失真。高手不是每科都精通，而是知道"这个问题该请哪位专家出场、谁的话更可信"——用多元模型交叉验证，得出更稳的结论。</p>
+    </div>
+  </div>
+
+  <!-- ============ 8.1 组合拳 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">8.1</span>八大学科组合拳：一条可循环的心法</h2>
+    <p class="sec-desc">回到学科地图原文的那句"组合拳"：第一性原理定方向 → 结构化切树 → 系统看反馈 → 批判排谬误 → 决策定取舍 → 复杂见涌现 → 工程能落地 → 多元交叉验证。现在把它翻译成"深度学习的八步"。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="八大学科组合拳流程图">
+        <defs>
+          <marker id="combo1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#38a3ff"/>
+          </marker>
+          <marker id="combo2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#f5a623"/>
+          </marker>
+        </defs>
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">组合拳：八个节点，蛇形接力，循环往复</text>
+
+        <!-- 节点函数 -->
+        <g>
+          <!-- 行1 -->
+          <g>
+            <rect x="60" y="60" width="200" height="92" rx="14" fill="rgba(56,163,255,0.12)" stroke="#38a3ff" stroke-width="1.8"/>
+            <text x="160" y="90" text-anchor="middle" font-size="14.5" font-weight="800" fill="#93c5fd">① 第一性原理</text>
+            <text x="160" y="116" text-anchor="middle" font-size="11.5" fill="#9aa7bd">定方向：剥到基本事实</text>
+            <text x="160" y="138" text-anchor="middle" font-size="11.5" fill="#6d7d99">神经元=乘加+拐弯（第②章）</text>
+          </g>
+          <g>
+            <rect x="400" y="60" width="200" height="92" rx="14" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.8"/>
+            <text x="500" y="90" text-anchor="middle" font-size="14.5" font-weight="800" fill="#c4b5fd">② 结构化思维</text>
+            <text x="500" y="116" text-anchor="middle" font-size="11.5" fill="#9aa7bd">切树：MECE 不重不漏</text>
+            <text x="500" y="138" text-anchor="middle" font-size="11.5" fill="#6d7d99">六根树枝先定位（第①章）</text>
+          </g>
+          <g>
+            <rect x="740" y="60" width="200" height="92" rx="14" fill="rgba(0,212,170,0.12)" stroke="#00d4aa" stroke-width="1.8"/>
+            <text x="840" y="90" text-anchor="middle" font-size="14.5" font-weight="800" fill="#5eead4">③ 系统思维</text>
+            <text x="840" y="116" text-anchor="middle" font-size="11.5" fill="#9aa7bd">看动态：反馈回路</text>
+            <text x="840" y="138" text-anchor="middle" font-size="11.5" fill="#6d7d99">训练=自修正回路（第③章）</text>
+          </g>
+
+          <!-- 行2 -->
+          <g>
+            <rect x="740" y="180" width="200" height="92" rx="14" fill="rgba(245,166,35,0.12)" stroke="#f5a623" stroke-width="1.8"/>
+            <text x="840" y="210" text-anchor="middle" font-size="14.5" font-weight="800" fill="#fcd34d">④ 批判性思维</text>
+            <text x="840" y="236" text-anchor="middle" font-size="11.5" fill="#9aa7bd">排谬误：质疑证据</text>
+            <text x="840" y="258" text-anchor="middle" font-size="11.5" fill="#6d7d99">模型体检/数据泄露（第④章）</text>
+          </g>
+          <g>
+            <rect x="400" y="180" width="200" height="92" rx="14" fill="rgba(236,72,153,0.12)" stroke="#ec4899" stroke-width="1.8"/>
+            <text x="500" y="210" text-anchor="middle" font-size="14.5" font-weight="800" fill="#f9a8d4">⑤ 决策科学</text>
+            <text x="500" y="236" text-anchor="middle" font-size="11.5" fill="#9aa7bd">定取舍：不确定下选择</text>
+            <text x="500" y="258" text-anchor="middle" font-size="11.5" fill="#6d7d99">超参决策/预验（第⑤章）</text>
+          </g>
+          <g>
+            <rect x="60" y="180" width="200" height="92" rx="14" fill="rgba(74,222,128,0.12)" stroke="#4ade80" stroke-width="1.8"/>
+            <text x="160" y="210" text-anchor="middle" font-size="14.5" font-weight="800" fill="#86efac">⑥ 复杂科学</text>
+            <text x="160" y="236" text-anchor="middle" font-size="11.5" fill="#9aa7bd">见涌现：看整体规律</text>
+            <text x="160" y="258" text-anchor="middle" font-size="11.5" fill="#6d7d99">缩放定律/涌现（第⑥章）</text>
+          </g>
+
+          <!-- 行3 -->
+          <g>
+            <rect x="60" y="300" width="200" height="92" rx="14" fill="rgba(250,204,21,0.12)" stroke="#facc15" stroke-width="1.8"/>
+            <text x="160" y="330" text-anchor="middle" font-size="14.5" font-weight="800" fill="#fde047">⑦ 工程分解</text>
+            <text x="160" y="356" text-anchor="middle" font-size="11.5" fill="#9aa7bd">能落地：模块与接口</text>
+            <text x="160" y="378" text-anchor="middle" font-size="11.5" fill="#6d7d99">管道/部署/MLOps（第⑦章）</text>
+          </g>
+          <g>
+            <rect x="400" y="300" width="200" height="92" rx="14" fill="rgba(245,87,108,0.12)" stroke="#f5576c" stroke-width="1.8"/>
+            <text x="500" y="330" text-anchor="middle" font-size="14.5" font-weight="800" fill="#fda4af">⑧ 多元思维模型</text>
+            <text x="500" y="356" text-anchor="middle" font-size="11.5" fill="#9aa7bd">交叉验证：多透镜互证</text>
+            <text x="500" y="378" text-anchor="middle" font-size="11.5" fill="#6d7d99">本章·幻觉案例（下节）</text>
+          </g>
+
+          <!-- 蛇形箭头 -->
+          <g stroke="#38a3ff" stroke-width="2.6" marker-end="url(#combo1)">
+            <line x1="264" y1="106" x2="396" y2="106"/>
+            <line x1="604" y1="106" x2="736" y2="106"/>
+            <line x1="840" y1="156" x2="840" y2="176"/>
+            <line x1="736" y1="226" x2="604" y2="226" stroke="#f5a623"/>
+            <line x1="400" y1="226" x2="264" y2="226" stroke="#f5a623"/>
+            <line x1="160" y1="272" x2="160" y2="296" stroke="#f5a623"/>
+            <line x1="264" y1="346" x2="396" y2="346" stroke="#00d4aa"/>
+            <line x1="604" y1="346" x2="736" y2="346" stroke="#00d4aa"/>
+          </g>
+
+          <!-- 循环回箭头：⑧ → 沿外圈回到 ① -->
+          <path d="M 600 346 C 960 410, 960 30, 66 106" fill="none" stroke="#ec4899" stroke-width="2.6" stroke-dasharray="9 6" marker-end="url(#combo1)"/>
+          <text x="500" y="466" text-anchor="middle" font-size="12.5" fill="#f9a8d4" font-weight="700">循环：验证完新结论，带着新问题回到① —— 思维永不毕业</text>
+        </g>
+      </svg>
+      <div class="cap"><b>图 8-1 · 组合拳。</b>这八个节点就是本网站的全部骨架。遇到任何 AI 难题，按序号走一遍：先想本质，再切结构，看动态，查证据，做取舍，看整体，落工程，最后用多个视角交叉验证。</div>
+    </div>
+  </section>
+
+  <!-- ============ 8.2 幻觉案例 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">8.2</span>实战演练：大模型为什么"一本正经地胡说"？</h2>
+    <p class="sec-desc">用多元思维模型解剖一个真实难题：AI 幻觉（hallucination）。单一解释都是片面的，五种透镜合起来，才接近真相。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="大模型幻觉的五种解释图">
+        <defs>
+          <marker id="hal1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#7f93b8"/>
+          </marker>
+        </defs>
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">一个难题，五种透镜：谁的解释更可信？</text>
+
+        <!-- 中心 -->
+        <g>
+          <rect x="360" y="180" width="280" height="110" rx="55" fill="rgba(245,87,108,0.14)" stroke="#f5576c" stroke-width="2.4"/>
+          <text x="500" y="228" text-anchor="middle" font-size="16" font-weight="900" fill="#fda4af">大模型会一本正经地胡说</text>
+          <text x="500" y="256" text-anchor="middle" font-size="12" fill="#a9b6cd">（AI 幻觉）为什么？</text>
+        </g>
+
+        <!-- 五透镜 -->
+        <g font-size="12">
+          <!-- 上左 概率 -->
+          <g>
+            <rect x="40" y="52" width="270" height="92" rx="14" fill="rgba(56,163,255,0.08)" stroke="#38a3ff" stroke-width="1.6"/>
+            <text x="175" y="80" text-anchor="middle" font-size="13.5" font-weight="800" fill="#93c5fd">透镜一 · 概率模型</text>
+            <text x="175" y="106" text-anchor="middle" font-size="11.5" fill="#a9b6cd">它只学"下一个词最可能是什么"</text>
+            <text x="175" y="128" text-anchor="middle" font-size="11.5" fill="#a9b6cd">不是查事实库 → 流畅 ≠ 正确</text>
+            <line x1="310" y1="160" x2="420" y2="196" stroke="#7f93b8" stroke-width="1.6" marker-end="url(#hal1)"/>
+          </g>
+          <!-- 上右 信息论 -->
+          <g>
+            <rect x="690" y="52" width="270" height="92" rx="14" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.6"/>
+            <text x="825" y="80" text-anchor="middle" font-size="13.5" font-weight="800" fill="#c4b5fd">透镜二 · 信息论</text>
+            <text x="825" y="106" text-anchor="middle" font-size="11.5" fill="#a9b6cd">罕见事实在压缩中丢失（信息瓶颈）</text>
+            <text x="825" y="128" text-anchor="middle" font-size="11.5" fill="#a9b6cd">越冷门的知识越容易"被抹平"</text>
+            <line x1="690" y1="160" x2="580" y2="196" stroke="#7f93b8" stroke-width="1.6" marker-end="url(#hal1)"/>
+          </g>
+          <!-- 左 系统/反馈 -->
+          <g>
+            <rect x="40" y="196" width="270" height="92" rx="14" fill="rgba(0,212,170,0.08)" stroke="#00d4aa" stroke-width="1.6"/>
+            <text x="175" y="224" text-anchor="middle" font-size="13.5" font-weight="800" fill="#5eead4">透镜三 · 系统 / 反馈</text>
+            <text x="175" y="250" text-anchor="middle" font-size="11.5" fill="#a9b6cd">训练回路只奖励"像人话"（低损失）</text>
+            <text x="175" y="272" text-anchor="middle" font-size="11.5" fill="#a9b6cd">"正确"不在奖励函数里 → 无动力纠错</text>
+            <line x1="310" y1="242" x2="356" y2="242" stroke="#7f93b8" stroke-width="1.6" marker-end="url(#hal1)"/>
+          </g>
+          <!-- 右 激励/博弈 -->
+          <g>
+            <rect x="690" y="196" width="270" height="92" rx="14" fill="rgba(245,166,35,0.08)" stroke="#f5a623" stroke-width="1.6"/>
+            <text x="825" y="224" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fcd34d">透镜四 · 激励 / 博弈</text>
+            <text x="825" y="250" text-anchor="middle" font-size="11.5" fill="#a9b6cd">没有事实核对机制：诚实不改变奖励</text>
+            <text x="825" y="272" text-anchor="middle" font-size="11.5" fill="#a9b6cd">"讨好评判者"比"说真话"收益高</text>
+            <line x1="690" y1="242" x2="644" y2="242" stroke="#7f93b8" stroke-width="1.6" marker-end="url(#hal1)"/>
+          </g>
+          <!-- 下 工程 -->
+          <g>
+            <rect x="365" y="320" width="270" height="92" rx="14" fill="rgba(74,222,128,0.08)" stroke="#4ade80" stroke-width="1.6"/>
+            <text x="500" y="348" text-anchor="middle" font-size="13.5" font-weight="800" fill="#86efac">透镜五 · 工程约束</text>
+            <text x="500" y="374" text-anchor="middle" font-size="11.5" fill="#a9b6cd">上下文有限、量化有损、采样温度高</text>
+            <text x="500" y="396" text-anchor="middle" font-size="11.5" fill="#a9b6cd">工程上的妥协也会放大"乱编"</text>
+            <line x1="500" y1="316" x2="500" y2="294" stroke="#7f93b8" stroke-width="1.6" marker-end="url(#hal1)"/>
+          </g>
+        </g>
+
+        <!-- 底部对策 -->
+        <rect x="120" y="432" width="760" height="40" rx="12" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.4"/>
+        <text x="500" y="458" text-anchor="middle" font-size="13" fill="#c4b5fd" font-weight="700">对策组合拳：检索增强 RAG（外挂事实库）· 提示工程（要求引用出处）· 事实核查 · 承认模型边界</text>
+      </svg>
+      <div class="cap"><b>图 8-2 · 幻觉的五种解释。</b>注意多元思维模型的用法：五种解释不矛盾，而是互相补充——概率解释"机制"，信息论解释"丢失"，反馈解释"动机"，博弈解释"激励"，工程解释"妥协"。合起来才完整。这就是"多透镜交叉验证"。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>为什么不能只用一种解释：</strong>只讲"它是概率模型"解释不了"为什么冷门事实错得多"；只讲信息论解释不了"为什么明知矛盾还坚持"。工具箱的威力 = 组合。</li>
+      <li><strong>延伸练习（留给你）：</strong>用同样的方法分析"为什么大模型有时拒绝回答"——试试信息论、反馈、激励、工程四个透镜。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 8.3 全站回顾 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">8.3</span>毕业地图：八章回眸</h2>
+    <p class="sec-desc">一张图把八章收进视野。学完再回来看这张图，你应该能对每个节点说出"它给了我什么"。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="全站八章回顾总图">
+        <defs>
+          <linearGradient id="gradBig" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#00d4aa"/><stop offset="50%" stop-color="#38a3ff"/><stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient>
+        </defs>
+
+        <!-- 连接线（圆环） -->
+        <g stroke="#223153" stroke-width="1.6" fill="none">
+          <ellipse cx="500" cy="280" rx="430" ry="240"/>
+          <ellipse cx="500" cy="280" rx="300" ry="150" stroke-dasharray="6 5"/>
+        </g>
+
+        <!-- 中心 -->
+        <g>
+          <circle cx="500" cy="280" r="78" fill="rgba(0,212,170,0.10)" stroke="url(#gradBig)" stroke-width="3"/>
+          <text x="500" y="272" text-anchor="middle" font-size="18" font-weight="900" fill="#e8eef9">深度学习</text>
+          <text x="500" y="298" text-anchor="middle" font-size="11.5" fill="#9aa7bd">八种拆法</text>
+          <text x="500" y="316" text-anchor="middle" font-size="11.5" fill="#6d7d99">一个对象</text>
+        </g>
+
+        <!-- 八个节点 -->
+        <g font-size="12">
+          <!-- 左上1 -->
+          <g>
+            <rect x="60" y="52" width="190" height="78" rx="12" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.6"/>
+            <text x="155" y="80" text-anchor="middle" font-size="13.5" font-weight="800" fill="#c4b5fd">① 结构化思维</text>
+            <text x="155" y="104" text-anchor="middle" font-size="11" fill="#9aa7bd">六根树枝的地图</text>
+          </g>
+          <!-- 左2 -->
+          <g>
+            <rect x="20" y="250" width="190" height="78" rx="12" fill="rgba(56,163,255,0.12)" stroke="#38a3ff" stroke-width="1.6"/>
+            <text x="115" y="278" text-anchor="middle" font-size="13.5" font-weight="800" fill="#93c5fd">② 第一性原理</text>
+            <text x="115" y="302" text-anchor="middle" font-size="11" fill="#9aa7bd">神经元=乘加+拐弯</text>
+          </g>
+          <!-- 左下3 -->
+          <g>
+            <rect x="60" y="448" width="190" height="78" rx="12" fill="rgba(0,212,170,0.12)" stroke="#00d4aa" stroke-width="1.6"/>
+            <text x="155" y="476" text-anchor="middle" font-size="13.5" font-weight="800" fill="#5eead4">③ 系统思维</text>
+            <text x="155" y="500" text-anchor="middle" font-size="11" fill="#9aa7bd">训练=反馈回路</text>
+          </g>
+          <!-- 下中4 -->
+          <g>
+            <rect x="300" y="470" width="190" height="78" rx="12" fill="rgba(245,166,35,0.12)" stroke="#f5a623" stroke-width="1.6"/>
+            <text x="395" y="498" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fcd34d">④ 批判性思维</text>
+            <text x="395" y="522" text-anchor="middle" font-size="11" fill="#9aa7bd">模型体检·防泄露</text>
+          </g>
+          <!-- 下中5 -->
+          <g>
+            <rect x="510" y="470" width="190" height="78" rx="12" fill="rgba(236,72,153,0.12)" stroke="#ec4899" stroke-width="1.6"/>
+            <text x="605" y="498" text-anchor="middle" font-size="13.5" font-weight="800" fill="#f9a8d4">⑤ 决策科学</text>
+            <text x="605" y="522" text-anchor="middle" font-size="11" fill="#9aa7bd">超参·预验·搜索</text>
+          </g>
+          <!-- 右下6 -->
+          <g>
+            <rect x="750" y="448" width="190" height="78" rx="12" fill="rgba(74,222,128,0.12)" stroke="#4ade80" stroke-width="1.6"/>
+            <text x="845" y="476" text-anchor="middle" font-size="13.5" font-weight="800" fill="#86efac">⑥ 复杂科学</text>
+            <text x="845" y="500" text-anchor="middle" font-size="11" fill="#9aa7bd">缩放定律·涌现</text>
+          </g>
+          <!-- 右2 -->
+          <g>
+            <rect x="790" y="250" width="190" height="78" rx="12" fill="rgba(250,204,21,0.12)" stroke="#facc15" stroke-width="1.6"/>
+            <text x="885" y="278" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fde047">⑦ 工程分解</text>
+            <text x="885" y="302" text-anchor="middle" font-size="11" fill="#9aa7bd">管道·部署·MLOps</text>
+          </g>
+          <!-- 右上8 -->
+          <g>
+            <rect x="750" y="52" width="190" height="78" rx="12" fill="rgba(245,87,108,0.12)" stroke="#f5576c" stroke-width="1.6"/>
+            <text x="845" y="80" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fda4af">⑧ 多元思维模型</text>
+            <text x="845" y="104" text-anchor="middle" font-size="11" fill="#9aa7bd">组合拳·交叉验证</text>
+          </g>
+        </g>
+
+        <text x="500" y="540" text-anchor="middle" font-size="13" fill="#6d7d99">八种拆法 → 一张地图 → 一个能拆任何 AI 难题的你</text>
+      </svg>
+      <div class="cap"><b>图 8-3 · 毕业地图。</b>回到第 1 章的总览图，你会发现：现在的你已经能对每个节点展开一整章的内容。这就是"由浅入深"的完成态。</div>
+    </div>
+  </section>
+
+  <!-- ============ 12 周计划 ============ -->
+  <section class="section">
+    <h2><span class="sec-no alt">🗓</span>12 周自学计划（毕业作业）</h2>
+    <p class="sec-desc">源自学科地图原文的 12 周路径，翻译成深度学习版。每周做一次"输出"（写下来/画出来/讲给人听），比单纯看强十倍。</p>
+
+    <div class="tbl-wrap">
+      <table class="data">
+        <thead>
+          <tr><th>周次</th><th>主题</th><th>每周行动（动手！）</th><th>对应章节</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>第 1 周</b></td><td>画地图</td><td>把图 1-1 的知识树默画一遍，给每个新概念挂上树枝</td><td>第 1 章</td></tr>
+          <tr><td><b>第 2 周</b></td><td>神经元</td><td>手算一个 2 输入神经元的前向输出；画它的四步流水线</td><td>第 2 章</td></tr>
+          <tr><td><b>第 3 周</b></td><td>训练回路</td><td>用 PyTorch 跑通最小训练脚本，观察损失曲线下降</td><td>第 3 章</td></tr>
+          <tr><td><b>第 4 周</b></td><td>梯度与学习率</td><td>同一模型分别用 lr=0.001/0.01/0.1 训练，画三条损失曲线对比</td><td>第 3 章</td></tr>
+          <tr><td><b>第 5 周</b></td><td>模型体检</td><td>制造一次过拟合（小数据+大模型），记录验证集剪刀差</td><td>第 4 章</td></tr>
+          <tr><td><b>第 6 周</b></td><td>防泄露</td><td>检查自己代码里数据划分与归一化的顺序，写一页"泄露自查清单"</td><td>第 4 章</td></tr>
+          <tr><td><b>第 7 周</b></td><td>决策预验</td><td>写一份"如果 6 周后我的模型项目失败了"的预验清单</td><td>第 5 章</td></tr>
+          <tr><td><b>第 8 周</b></td><td>超参搜索</td><td>用随机搜索找 lr 和批大小的好组合，记录 10 次实验表</td><td>第 5 章</td></tr>
+          <tr><td><b>第 9 周</b></td><td>Transformer</td><td>阅读注意力机制动画（本章视频），把图 6-1 讲给朋友听</td><td>第 6 章</td></tr>
+          <tr><td><b>第 10 周</b></td><td>缩放与涌现</td><td>读一篇缩放定律科普文，写 200 字"为什么大模型值得做大"</td><td>第 6 章</td></tr>
+          <tr><td><b>第 11 周</b></td><td>工程落地</td><td>把第 3 周的模型部署成 API（Flask/FastAPI），量一下延迟</td><td>第 7 章</td></tr>
+          <tr><td><b>第 12 周</b></td><td>毕业设计</td><td>用五透镜（图 8-2 的方法）分析一个真实 AI 新闻，输出一页"拆解说明书"</td><td>第 8 章</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 视频 ============ -->
+  <section class="section">
+    <h2><span class="sec-no alt">▶</span>配合视频：终极课程清单</h2>
+    <p class="sec-desc">毕业之后，这组合集可以作为你的长期"食堂"。李宏毅老师的课幽默接地气，适合反复刷。</p>
+    <div class="video-wrap">
+      <div class="ratio">
+        <iframe src="//player.bilibili.com/player.html?bvid=BV1kDfXBNEgG&page=1&high_quality=1&danmaku=0" scrolling="no" frameborder="no" allowfullscreen="true" title="李宏毅人工智能教程合集"></iframe>
+      </div>
+      <div class="video-cap">
+        <span class="v-title">🎬 李宏毅《人工智能教程合集》（机器学习 + 深度学习 + 强化学习 + 大模型）</span>
+        <a class="v-link" href="https://www.bilibili.com/video/BV1kDfXBNEgG/" target="_blank" rel="noopener">在 B 站打开 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 结语 ============ -->
+  <section class="section">
+    <h2><span class="sec-no alt3">🎓</span>结语：学科地图的最后一句话</h2>
+    <div class="mind">
+      <div class="icon">🧭</div>
+      <div>
+        <h4>学完深度学习，你带走的不是公式，而是一套拆法</h4>
+        <p>学科地图原文明明白白地写着：高手是"组合拳"。现在你拥有了八个透镜。它们不仅能拆深度学习，还能拆任何复杂问题——工作里的项目、新闻里的技术、你下一个要学的领域。把这张地图收进脑子，从此"复杂"二字对你只是"还没拆"。祝你一路拆得开心 🚀</p>
+      </div>
+    </div>
+    <div class="pager" style="margin-top:28px">
+      <a href="chapter7.html"><div class="dir">← 上一章</div><div class="t">⑦ 工程分解：从实验到产品</div></a>
+      <a class="next" href="index.html"><div class="dir">回到首页 →</div><div class="t">🏠 学科地图 × 深度学习 总览</div></a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div>学科地图 × 深度学习 · 第 8 章 多元思维模型 · 🎓 毕业快乐</div>
+</footer>
+
+<button id="toTop" title="回到顶部">↑</button>
+<script src="js/main.js"></script>
+</body>
+</html>

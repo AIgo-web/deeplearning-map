@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第6章 Transformer 与涌现 —— 学科地图 × 深度学习</title>
+<meta name="description" content="用复杂科学（涌现、自组织、幂律、缩放定律）看懂 Transformer 与大模型：注意力机制、自监督、涌现能力。SVG 图解为主。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="topbar">
+  <a class="brand" href="index.html">
+    <span class="logo-dot">深</span>
+    学科地图 × 深度学习
+  </a>
+  <div class="chip-nav">
+    <a class="chip" href="index.html">🏠 首页</a>
+    <a class="chip" href="chapter1.html">① 地图</a>
+    <a class="chip" href="chapter2.html">② 神经元</a>
+    <a class="chip" href="chapter3.html">③ 训练回路</a>
+    <a class="chip" href="chapter4.html">④ 模型体检</a>
+    <a class="chip" href="chapter5.html">⑤ 超参数决策</a>
+    <a class="chip" href="chapter6.html">⑥ 复杂涌现</a>
+    <a class="chip" href="chapter7.html">⑦ 工程落地</a>
+    <a class="chip" href="chapter8.html">⑧ 工具箱</a>
+  </div>
+</nav>
+<div class="read-progress"></div>
+
+<main class="container">
+
+  <header class="ch-hero">
+    <div class="crumb"><a href="index.html">首页</a> / 第 6 章</div>
+    <h1>🌀 Transformer 与涌现</h1>
+    <div class="meta">
+      <span class="pill">学科透镜：复杂科学 / 控制论（涌现 / 自组织 / 幂律）</span>
+      <span class="pill">难度：★★★★☆</span>
+      <span class="pill">本章 4 图 + 1 视频</span>
+    </div>
+    <p class="lead">前五章学的都是"单个模型怎么训练好"。这一章视角突变：复杂科学告诉我们，<b>当大量简单单元按简单规则组织起来，系统会涌现出个体没有的性质</b>——就像蚂蚁单只很蠢，蚁群却能建桥。Transformer 把这句话放大到了极致：几亿个"乘加+拐弯"的神经元、一个"互相看"的注意力机制，量变堆出了质变。本章拆开注意力、缩放定律和"涌现"这三件事。</p>
+  </header>
+
+  <div class="mind">
+    <div class="icon">🐜</div>
+    <div>
+      <h4>本学科心法：整体 > 部分之和</h4>
+      <p>《一般系统论》的一句话。复杂科学的四件套：自组织（没有中央指挥）、涌现（个体没有的性质）、幂律（规模与能力的标度关系）、反馈（行为塑造环境）。Transformer 四样全占。</p>
+    </div>
+  </div>
+
+  <!-- ============ 6.1 注意力 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">6.1</span>注意力机制：每个词都在"互相看"</h2>
+    <p class="sec-desc">Transformer 的核心不是神经元（还是老一套），而是连接方式：词与词之间动态建立"关注关系"。这符合复杂科学——系统行为由"关系"而非"零件"决定。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="注意力机制 QKV 图解">
+        <defs>
+          <marker id="att1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#7f93b8"/>
+          </marker>
+        </defs>
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">自注意力：以"垫子"为查询，看每个词该听谁</text>
+
+        <!-- 放大镜（查询） -->
+        <g>
+          <circle cx="590" cy="120" r="30" fill="rgba(236,72,153,0.2)" stroke="#ec4899" stroke-width="2.2"/>
+          <line x1="612" y1="142" x2="636" y2="166" stroke="#ec4899" stroke-width="4" stroke-linecap="round"/>
+          <text x="590" y="126" text-anchor="middle" font-size="14" font-weight="900" fill="#f9a8d4">Q</text>
+          <text x="590" y="76" text-anchor="middle" font-size="12.5" font-weight="700" fill="#f9a8d4">查询 Query："垫子"想问：谁跟我有关？</text>
+        </g>
+
+        <!-- 四个词 -->
+        <g>
+          <!-- 猫 -->
+          <g>
+            <rect x="110" y="330" width="150" height="64" rx="12" fill="rgba(56,163,255,0.14)" stroke="#38a3ff" stroke-width="1.8"/>
+            <text x="185" y="360" text-anchor="middle" font-size="16" font-weight="800" fill="#93c5fd">猫</text>
+            <text x="185" y="382" text-anchor="middle" font-size="10.5" fill="#9aa7bd">token 1</text>
+            <!-- 分数条 -->
+            <rect x="140" y="300" width="90" height="14" rx="7" fill="#223153"/>
+            <rect x="140" y="300" width="22" height="14" rx="7" fill="#38a3ff"/>
+            <text x="185" y="294" text-anchor="middle" font-size="10.5" fill="#6d7d99">分数 0.12</text>
+          </g>
+          <!-- 在 -->
+          <g>
+            <rect x="300" y="330" width="150" height="64" rx="12" fill="rgba(56,163,255,0.14)" stroke="#38a3ff" stroke-width="1.8"/>
+            <text x="375" y="360" text-anchor="middle" font-size="16" font-weight="800" fill="#93c5fd">在</text>
+            <text x="375" y="382" text-anchor="middle" font-size="10.5" fill="#9aa7bd">token 2</text>
+            <rect x="330" y="300" width="90" height="14" rx="7" fill="#223153"/>
+            <rect x="330" y="300" width="27" height="14" rx="7" fill="#38a3ff"/>
+            <text x="375" y="294" text-anchor="middle" font-size="10.5" fill="#6d7d99">分数 0.15</text>
+          </g>
+          <!-- 垫子（查询词） -->
+          <g>
+            <rect x="490" y="330" width="200" height="64" rx="12" fill="rgba(236,72,153,0.18)" stroke="#ec4899" stroke-width="2.4"/>
+            <text x="590" y="360" text-anchor="middle" font-size="16" font-weight="800" fill="#f9a8d4">垫子（查询词）</text>
+            <text x="590" y="382" text-anchor="middle" font-size="10.5" fill="#9aa7bd">token 3 · 正在"看"别人</text>
+            <rect x="540" y="300" width="100" height="14" rx="7" fill="#223153"/>
+            <rect x="540" y="300" width="78" height="14" rx="7" fill="#ec4899"/>
+            <text x="590" y="294" text-anchor="middle" font-size="10.5" fill="#6d7d99">分数 0.55（最相关）</text>
+          </g>
+          <!-- 上 -->
+          <g>
+            <rect x="730" y="330" width="150" height="64" rx="12" fill="rgba(56,163,255,0.14)" stroke="#38a3ff" stroke-width="1.8"/>
+            <text x="805" y="360" text-anchor="middle" font-size="16" font-weight="800" fill="#93c5fd">上</text>
+            <text x="805" y="382" text-anchor="middle" font-size="10.5" fill="#9aa7bd">token 4</text>
+            <rect x="760" y="300" width="90" height="14" rx="7" fill="#223153"/>
+            <rect x="760" y="300" width="33" height="14" rx="7" fill="#38a3ff"/>
+            <text x="805" y="294" text-anchor="middle" font-size="10.5" fill="#6d7d99">分数 0.18</text>
+          </g>
+        </g>
+
+        <!-- Q 到词的线 -->
+        <g stroke="#ec4899" stroke-width="1.8" stroke-dasharray="4 4" marker-end="url(#att1)">
+          <line x1="575" y1="150" x2="240" y2="296"/>
+          <line x1="580" y1="150" x2="420" y2="296"/>
+          <line x1="600" y1="150" x2="770" y2="296"/>
+        </g>
+        <line x1="590" y1="152" x2="590" y2="296" stroke="#ec4899" stroke-width="2.4"/>
+
+        <!-- 输出 -->
+        <g>
+          <rect x="60" y="420" width="440" height="74" rx="14" fill="rgba(139,92,246,0.10)" stroke="#8b5cf6" stroke-width="1.8"/>
+          <text x="280" y="448" text-anchor="middle" font-size="13.5" font-weight="800" fill="#c4b5fd">怎么用分数？</text>
+          <text x="280" y="472" text-anchor="middle" font-size="12.5" fill="#a9b6cd">Softmax 把分数变成权重（和为 1）</text>
+          <text x="280" y="490" text-anchor="middle" font-size="12.5" fill="#a9b6cd">→ 按权重把每个词的值 V 加权求和</text>
+
+          <rect x="540" y="420" width="400" height="74" rx="14" fill="rgba(245,166,35,0.10)" stroke="#f5a623" stroke-width="1.8"/>
+          <text x="740" y="448" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fcd34d">输出："垫子"的上下文向量</text>
+          <text x="740" y="472" text-anchor="middle" font-size="12.5" fill="#a9b6cd">= 0.12·V猫 + 0.15·V在 + 0.55·V垫子 + 0.18·V上</text>
+          <text x="740" y="490" text-anchor="middle" font-size="12" fill="#6d7d99">主要吸取"自己"的信息，兼顾周围 → 理解位置</text>
+        </g>
+
+        <text x="500" y="528" text-anchor="middle" font-size="12.5" fill="#6d7d99">每个词都当一次"查询" → 整句两两互看 → 这叫自注意力（Self-Attention）；"多头" = 多组 QKV 并行，各看各的方面</text>
+      </svg>
+      <div class="cap"><b>图 6-1 · 注意力 = 动态的关系。</b>QKV 的直觉：Q 是"我想问什么"，K 是"我能答什么"（匹配 Q·K 得相关度），V 是"我实际提供的信息"。相关度高的词，信息被多吸收。复杂科学视角：模型的能力不来自某个词，而来自词与词之间动态形成的关系网。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>为什么叫"自"注意力：</strong>同一句话里的词互相看，不需要外部知识——这行文本自己给自己当上下文。</li>
+      <li><strong>位置信息从哪来：</strong>注意力本身不分顺序（"猫吃鱼"和"鱼吃猫"对称），所以 Transformer 要加"位置编码"告诉模型词的位置——这是它和 RNN 最大的不同（RNN 天然按顺序读）。</li>
+      <li><strong>复杂度代价：</strong>两两互看是 O(n²)：句子长一倍，计算多四倍。这就是为什么长文本很贵（第 7 章工程会算这笔账）。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 6.2 缩放定律 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">6.2</span>缩放定律：规模与能力之间的"幂律"</h2>
+    <p class="sec-desc">复杂科学的看家本领——标度律（Scaling Law）：在双对数坐标里，loss 与规模呈直线关系。这是"为什么大模型值得做大"的科学依据。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="缩放定律曲线图">
+        <defs>
+          <marker id="sc1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#7f93b8"/>
+          </marker>
+        </defs>
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">缩放定律：损失与规模在双对数下是直线（幂律）</text>
+
+        <!-- 坐标轴 -->
+        <g>
+          <line x1="120" y1="360" x2="920" y2="360" stroke="#2e4068" stroke-width="2"/>
+          <line x1="120" y1="360" x2="120" y2="70" stroke="#2e4068" stroke-width="2"/>
+          <polygon points="920,360 908,354 908,366" fill="#2e4068"/>
+          <polygon points="120,70 114,82 126,82" fill="#2e4068"/>
+          <text x="520" y="392" text-anchor="middle" font-size="13" fill="#6d7d99">规模（参数量 / 数据量 / 算力）→ 对数刻度</text>
+          <text x="76" y="215" font-size="13" fill="#6d7d99" transform="rotate(-90 76 215)">训练损失 → 对数刻度</text>
+        </g>
+
+        <!-- 三条幂律直线 -->
+        <g stroke-width="3.4" fill="none">
+          <path d="M 160 320 L 880 120" stroke="#38a3ff"/>
+          <path d="M 160 340 L 880 170" stroke="#00d4aa"/>
+          <path d="M 160 352 L 880 205" stroke="#8b5cf6"/>
+        </g>
+        <text x="830" y="128" font-size="13" font-weight="800" fill="#93c5fd">参数量 ↑</text>
+        <text x="830" y="180" font-size="13" font-weight="800" fill="#5eead4">数据量 ↑</text>
+        <text x="830" y="218" font-size="13" font-weight="800" fill="#c4b5fd">算力 ↑</text>
+
+        <!-- 标注 -->
+        <g>
+          <rect x="150" y="96" width="330" height="120" rx="14" fill="rgba(0,212,170,0.07)" stroke="#00d4aa" stroke-width="1.4"/>
+          <text x="315" y="126" text-anchor="middle" font-size="13.5" font-weight="800" fill="#5eead4">三个震撼结论</text>
+          <text x="315" y="152" text-anchor="middle" font-size="12" fill="#a9b6cd">① 幂律：没有"拐点"，规模越大</text>
+          <text x="315" y="172" text-anchor="middle" font-size="12" fill="#a9b6cd">　 损失平滑下降（预测性强）</text>
+          <text x="315" y="194" text-anchor="middle" font-size="12" fill="#a9b6cd">② 三者要同步涨：光加参数量，</text>
+          <text x="315" y="214" text-anchor="middle" font-size="12" fill="#a9b6cd">　 数据跟不上，收益会打折</text>
+        </g>
+
+        <rect x="530" y="96" width="340" height="120" rx="14" fill="rgba(139,92,246,0.07)" stroke="#8b5cf6" stroke-width="1.4"/>
+        <text x="700" y="126" text-anchor="middle" font-size="13.5" font-weight="800" fill="#c4b5fd">它解释了什么</text>
+        <text x="700" y="152" text-anchor="middle" font-size="12" fill="#a9b6cd">为什么大厂疯狂堆算力？</text>
+        <text x="700" y="172" text-anchor="middle" font-size="12" fill="#a9b6cd">因为"花钱买 loss 下降"是</text>
+        <text x="700" y="194" text-anchor="middle" font-size="12" fill="#a9b6cd">一条可预测的直线——</text>
+        <text x="700" y="214" text-anchor="middle" font-size="12" fill="#a9b6cd">预算多少能降到多少，能算出来</text>
+
+        <!-- 底部 -->
+        <text x="500" y="416" text-anchor="middle" font-size="12.5" fill="#6d7d99">注意：幂律说的是"下一个词的预测误差"平滑下降；而"能力"的涌现是另一回事（见 6.3）——误差连续，能力却可能"跳变"</text>
+      </svg>
+      <div class="cap"><b>图 6-2 · 缩放定律。</b>OpenAI/DeepMind 的经典发现（Kaplan 等）：在双对数坐标系中，测试损失与参数量、数据量、算力各呈直线关系。这让"造多大的模型、配多少数据"从赌博变成工程预算。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>幂律 = "长尾"规律：</strong>投入翻 10 倍，收益只涨一小截——但永远有收益，所以大厂一路卷到千亿参数。</li>
+      <li><strong>Chinchilla 定律（数据均衡）：</strong>参数量 × 训练数据量应大致同比例增长，大约"20 个 token 养 1 个参数"。参数太多数据太少 = 浪费。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 6.3 涌现 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">6.3</span>涌现阶梯：能力是"跳"出来的</h2>
+    <p class="sec-desc">损失曲线平滑下降（图 6-2），但能力曲线不是——有些能力小模型完全没有，跨过某个规模阈值后突然出现。这就是复杂科学最著名的"涌现"。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="涌现能力阶梯图">
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">规模阶梯：量变在哪一级堆出了质变？</text>
+
+        <!-- 台阶 -->
+        <g>
+          <!-- 第1级 -->
+          <rect x="60" y="380" width="880" height="44" rx="10" fill="rgba(56,163,255,0.14)" stroke="#38a3ff" stroke-width="1.6"/>
+          <text x="90" y="408" font-size="13.5" font-weight="800" fill="#93c5fd">10M 级（数百万参数）</text>
+          <text x="500" y="408" text-anchor="middle" font-size="12.5" fill="#a9b6cd">词法、拼写、简单补全 —— "说话的能力"</text>
+
+          <!-- 第2级 -->
+          <rect x="60" y="322" width="740" height="44" rx="10" fill="rgba(56,163,255,0.18)" stroke="#38a3ff" stroke-width="1.6"/>
+          <text x="90" y="350" font-size="13.5" font-weight="800" fill="#93c5fd">百 M 级</text>
+          <text x="500" y="350" text-anchor="middle" font-size="12.5" fill="#a9b6cd">语法正确、常识问答 —— "有条理地说话"</text>
+
+          <!-- 第3级 -->
+          <rect x="60" y="264" width="600" height="44" rx="10" fill="rgba(0,212,170,0.18)" stroke="#00d4aa" stroke-width="1.6"/>
+          <text x="90" y="292" font-size="13.5" font-weight="800" fill="#5eead4">十亿级</text>
+          <text x="440" y="292" text-anchor="middle" font-size="12.5" fill="#a9b6cd">推理、写代码、翻译 —— "会做事"</text>
+
+          <!-- 第4级 -->
+          <rect x="60" y="206" width="460" height="44" rx="10" fill="rgba(139,92,246,0.20)" stroke="#8b5cf6" stroke-width="1.6"/>
+          <text x="90" y="234" font-size="13.5" font-weight="800" fill="#c4b5fd">百亿级</text>
+          <text x="380" y="234" text-anchor="middle" font-size="12.5" fill="#a9b6cd">思维链、少样本学习 —— "会思考"</text>
+
+          <!-- 第5级 -->
+          <rect x="60" y="148" width="320" height="44" rx="10" fill="rgba(245,166,35,0.22)" stroke="#f5a623" stroke-width="2"/>
+          <text x="90" y="176" font-size="13.5" font-weight="800" fill="#fcd34d">千亿级+</text>
+          <text x="300" y="176" text-anchor="middle" font-size="12.5" fill="#a9b6cd">上下文学习、指令遵循 —— "涌现"</text>
+        </g>
+
+        <!-- 上升箭头 -->
+        <g stroke="#f5a623" stroke-width="2.6">
+          <line x1="972" y1="380" x2="972" y2="152" marker-end="url(#sc1)"/>
+        </g>
+        <text x="990" y="270" font-size="12" fill="#f5a623" transform="rotate(90 990 270)">规模 ↑（参数量 + 数据量 + 算力）</text>
+
+        <!-- 说明 -->
+        <g>
+          <rect x="600" y="430" width="340" height="0" rx="10" fill="none"/>
+          <text x="500" y="452" text-anchor="middle" font-size="13" fill="#5eead4" font-weight="700">涌现的定义：某个能力在小于某规模时完全不存在，跨过阈值后突然可用（能力曲线不连续）</text>
+        </g>
+      </svg>
+      <div class="cap"><b>图 6-3 · 涌现阶梯。</b>每上一级台阶，模型"会"的事情发生质变。复杂科学解释：个体（神经元）没有的能力，系统（大模型）有了——就像水分子没有"湿"，但水的集合有。注意：涌现与任务相关，不是所有任务都涌现。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>涌现 ≠ 玄学：</strong>它是在大量"简单规则 + 海量数据 + 规模"下的统计性自组织现象，有理论可以部分解释（信息瓶颈、机制稀疏性等），但远未完全解释——这是目前最活跃的研究前沿。</li>
+      <li><strong>给你的实际意义：</strong>想复现某种能力，与其改结构，不如先堆规模和数据（缩放定律说这是最可预测的路）；算力不够就用"蒸馏/量化"把大模型能力"压缩"给小模型（第 7 章）。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 6.4 自监督 ============ -->
+  <section class="section">
+    <h2><span class="sec-no">6.4</span>自监督：让"数据自己出题"的训练回路</h2>
+    <p class="sec-desc">传统监督学习需要人工标注（贵、慢、少），大模型之所以能吞下整个互联网，靠的是自监督——把"预测下一个词"当考题，文本本身就是答案。</p>
+
+    <div class="fig">
+      <svg viewBox="0 0 1000 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="监督学习与自监督学习对比图">
+        <defs>
+          <marker id="ssl1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#38a3ff"/>
+          </marker>
+          <marker id="ssl2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#00d4aa"/>
+          </marker>
+        </defs>
+        <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="800" fill="#e8eef9">两种"出题方式"：人工出题 vs 数据自己出题</text>
+
+        <!-- 监督学习 -->
+        <g>
+          <rect x="40" y="56" width="440" height="260" rx="16" fill="rgba(245,166,35,0.05)" stroke="#f5a623" stroke-width="1.6"/>
+          <text x="260" y="86" text-anchor="middle" font-size="15" font-weight="800" fill="#fcd34d">监督学习（要人工出题）</text>
+          <rect x="80" y="110" width="160" height="80" rx="12" fill="rgba(245,166,35,0.12)" stroke="#f5a623" stroke-width="1.6"/>
+          <text x="160" y="146" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fcd34d">图片</text>
+          <text x="160" y="170" text-anchor="middle" font-size="11.5" fill="#9aa7bd">(输入)</text>
+          <rect x="290" y="110" width="160" height="80" rx="12" fill="rgba(56,163,255,0.12)" stroke="#38a3ff" stroke-width="1.6"/>
+          <text x="370" y="146" text-anchor="middle" font-size="13.5" font-weight="800" fill="#93c5fd">"猫"</text>
+          <text x="370" y="170" text-anchor="middle" font-size="11.5" fill="#9aa7bd">(人工标签)</text>
+          <line x1="240" y1="150" x2="286" y2="150" stroke="#f5a623" stroke-width="2" marker-end="url(#ssl1)"/>
+          <text x="260" y="230" text-anchor="middle" font-size="12.5" fill="#a9b6cd">瓶颈：标签要人一个个标</text>
+          <text x="260" y="254" text-anchor="middle" font-size="12.5" fill="#a9b6cd">→ 数据贵、量小、易出错</text>
+          <text x="260" y="290" text-anchor="middle" font-size="12" fill="#6d7d99">适合：任务明确、样本可控的垂直场景</text>
+        </g>
+
+        <!-- 自监督 -->
+        <g>
+          <rect x="520" y="56" width="440" height="260" rx="16" fill="rgba(0,212,170,0.07)" stroke="#00d4aa" stroke-width="1.8"/>
+          <text x="740" y="86" text-anchor="middle" font-size="15" font-weight="800" fill="#5eead4">自监督（数据自己出题）✓</text>
+          <rect x="560" y="104" width="360" height="52" rx="12" fill="rgba(0,212,170,0.10)" stroke="#00d4aa" stroke-width="1.4"/>
+          <text x="740" y="128" text-anchor="middle" font-size="13" fill="#a9b6cd">"猫 <tspan fill="#ec4899" font-weight="800">__</tspan> 垫子 上"（遮住一个词）</text>
+          <text x="740" y="148" text-anchor="middle" font-size="11.5" fill="#9aa7bd">考题：预测被遮住的词</text>
+          <line x1="740" y1="156" x2="740" y2="176" stroke="#00d4aa" stroke-width="2" marker-end="url(#ssl2)"/>
+          <rect x="560" y="180" width="360" height="52" rx="12" fill="rgba(139,92,246,0.10)" stroke="#8b5cf6" stroke-width="1.4"/>
+          <text x="740" y="204" text-anchor="middle" font-size="13" fill="#a9b6cd">模型预测 → 对比真实答案 → 修正</text>
+          <text x="740" y="224" text-anchor="middle" font-size="11.5" fill="#9aa7bd">（还是第 3 章那个反馈回路！）</text>
+          <text x="740" y="270" text-anchor="middle" font-size="12.5" fill="#a9b6cd">互联网文本 = 免费无限的"题海"</text>
+          <text x="740" y="292" text-anchor="middle" font-size="12.5" fill="#a9b6cd">→ 这是大模型能"读完全网"的根本</text>
+        </g>
+
+        <text x="500" y="356" text-anchor="middle" font-size="13" fill="#6d7d99">"预测下一个词"听起来很笨，但它逼模型学会：语法、事实、推理、世界观——</text>
+        <text x="500" y="380" text-anchor="middle" font-size="13" fill="#6d7d99">因为"能预测" = "理解了规律"。这就是 GPT 的预训练：用自监督回路吸收海量文本</text>
+      </svg>
+      <div class="cap"><b>图 6-4 · 自监督回路。</b>把第 3 章的反馈回路改装一下：监督学习用"人工标签"当答案，自监督用"文本自身"当答案。控制论视角：系统从自己的预测误差中学习，无需外部教师——这是自组织的机器形态。</div>
+    </div>
+
+    <ul class="points">
+      <li><strong>预测 = 理解：</strong>"能预测下一个词"意味着模型编码了语言的结构和世界的常识——这是预训练（pre-training）的意义。</li>
+      <li><strong>预训练 + 微调两步走：</strong>先用自监督在海量通用文本上"预训练"（学语言），再用少量带标签数据"微调"（学任务），兼顾通用与专业（呼应第 7 章工程流程）。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 视频 ============ -->
+  <section class="section">
+    <h2><span class="sec-no alt">▶</span>配合视频：Transformer 与注意力动画</h2>
+    <p class="sec-desc">图 6-1 是静态的，这支动画把 QKV 和注意力"动"起来给你看。另附一支注意力机制数学讲解。</p>
+    <div class="video-wrap">
+      <div class="ratio">
+        <iframe src="//player.bilibili.com/player.html?bvid=BV1SEsqzwEb1&page=1&high_quality=1&danmaku=0" scrolling="no" frameborder="no" allowfullscreen="true" title="Transformer 动画讲解"></iframe>
+      </div>
+      <div class="video-cap">
+        <span class="v-title">🎬 《Transformer 最强动画讲解》—— 从零详解，通俗易懂版</span>
+        <a class="v-link" href="https://www.bilibili.com/video/BV1SEsqzwEb1/" target="_blank" rel="noopener">在 B 站打开 ↗</a>
+      </div>
+    </div>
+    <ul class="points">
+      <li>想更抠数学，可看 <a href="https://www.bilibili.com/video/BV1fX536iExn/" target="_blank" rel="noopener" style="color:#38a3ff">《注意力机制到底在做什么》</a>（B 站公开课）。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 总结 ============ -->
+  <section class="section">
+    <h2><span class="sec-no alt3">★</span>本章小结</h2>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><div><b>注意力</b><span>Q 提问、K 应答、V 给料；两两互看 = 自注意力；动态关系网决定模型能力。</span></div></div>
+      <div class="step"><span class="n">2</span><div><b>缩放定律</b><span>双对数下的直线：loss 随规模平滑下降；参数量、数据量、算力要同步涨。</span></div></div>
+      <div class="step"><span class="n">3</span><div><b>涌现</b><span>能力跨过规模阈值突然出现；个体没有的性质，系统有了——复杂科学的核心。</span></div></div>
+      <div class="step"><span class="n">4</span><div><b>自监督</b><span>预测下一个词 = 数据自己出题；反馈回路 + 互联网文本 = 大模型的燃料。</span></div></div>
+    </div>
+  </section>
+
+  <div class="pager">
+    <a href="chapter5.html"><div class="dir">← 上一章</div><div class="t">⑤ 决策科学：超参数与实验决策</div></a>
+    <a class="next" href="chapter7.html"><div class="dir">下一章 →</div><div class="t">⑦ 工程分解：从实验到产品</div></a>
+  </div>
+
+</main>
+
+<footer class="site">
+  <div>学科地图 × 深度学习 · 第 6 章 复杂科学</div>
+</footer>
+
+<button id="toTop" title="回到顶部">↑</button>
+<script src="js/main.js"></script>
+</body>
+</html>
